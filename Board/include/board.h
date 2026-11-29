@@ -18,6 +18,11 @@ private:
     uint8_t coverage = 50;
     uint8_t timeout = 3;
 
+
+    //These 2 methods handle the physical communication between the arduino and the esp
+    void Send();
+    void Receive();
+
     void SendScanReport();
     void SendData();
     void ReceiveData();

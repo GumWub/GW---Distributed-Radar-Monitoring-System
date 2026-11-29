@@ -27,3 +27,11 @@
         float scan = m_radar.Scan();
         m_motor.NextStep();
     }
+
+    void Board::Send(){
+
+    }
+
+    void Board::Receive(){
+        
+    }
