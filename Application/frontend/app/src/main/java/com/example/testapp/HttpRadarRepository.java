@@ -33,7 +33,7 @@ public class HttpRadarRepository implements RadarRepository {
     }
 
     private static final int TIMEOUT_MS = 4000;
-    private static final long POLL_INTERVAL_MS = 250;
+    private long pollIntervalMs = 250;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ScheduledExecutorService executor =
@@ -170,7 +170,16 @@ public class HttpRadarRepository implements RadarRepository {
         scanning = true;
         int pollGeneration = generation;
         pollTask = executor.scheduleWithFixedDelay(
-                () -> pollRadars(pollGeneration), 0, POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
+                () -> pollRadars(pollGeneration), 0, pollIntervalMs, TimeUnit.MILLISECONDS);
+    }
+
+    public synchronized void setPollInterval(long intervalMs) {
+        if (intervalMs == pollIntervalMs) return;
+        pollIntervalMs = intervalMs;
+        if (scanning) {
+            stopScanning();
+            startScanning();
+        }
     }
 
     private void pollRadars(int pollGeneration) {
