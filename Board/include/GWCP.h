@@ -7,6 +7,9 @@
 
 //Byte by Byte Communication system
 
+
+//TODO: Get Rid of the niggerlicious complexity
+
 namespace GWCP{
 
 //Data Packet Structs:
@@ -35,9 +38,11 @@ struct ScanResult
 //These Are used by the INIT packet
 enum class DataStructType : uint8_t
 {
-    InitData = 0,
-    ScanResult = 1,
-    ScanSettings = 2
+    NULL = 0,
+    InitData = 1,
+    ScanResult = 2,
+    ScanSettings = 3,
+    Max = ScanSettings
 };
 
 //Used in the payload of the Status/Control Packet
@@ -56,8 +61,42 @@ enum class ID : uint8_t
     DataPacket = 1
 };
 
+//Helps determine Wether we should treat an INIT packet or not
+enum class State : uint8_t
+{
+    busy,
+    free
+};
+
 //Easier to understand the underlying logic
 using packet = uint8_t;
+
+struct Packet_D
+{
+    uint8_t number;
+    uint8_t payload;
+};
+
+struct Packet_S
+{
+    StatusPacketType type;
+    uint8_t number;
+    DataStructType strtype;
+};
+
+union PacketHolder
+{
+    Packet_D data;
+    Packet_S status;
+};
+
+struct Packet
+{
+    ID id;
+    PacketHolder packet;
+};
+
+
 
 class GWCP_CLASS{
 
@@ -67,20 +106,27 @@ private :
     packet (*Receive)();
 
 
+    InitData m_init_data;
+    ScanSettings m_settings;
+    ScanResult m_result;
+
+    void* m_struct_arr[3];
+
+
     //Helpers
-    uint8_t CraftPacket_D(packet* target, uint8_t number, uint8_t payload);
-    uint8_t CraftPacket_S(packet* target, GWCP::StatusPacketType type, uint8_t number, GWCP::DataStructType strtype);
+    uint8_t EncodePacket(packet* target, const Packet& packet);
+    uint8_t DecodePacket(Packet* target, const packet& packet);
+    bool IsDataPacket(GWCP::packet packet);
 
     //Read
-    packet ReadInitPacket();
     packet ReadStatusPacket();
     packet ReadDataPacket();
     
 
     //Send
     void SendInitPacket(DataStructType type);
-    void SendStatusPacket();
-    void SendDataPacket();
+    void SendStatusPacket(StatusPacketType type, uint8_t number);
+    void SendDataPacket(uint8_t number, uint8_t payload);
 
     
 public :
