@@ -30,7 +30,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     private RadarViewModel viewModel;
     private HttpRadarRepository repository;
-    private LinearLayout adminPanel;
+    private androidx.drawerlayout.widget.DrawerLayout drawer;
     private LinearLayout radarCardsContainer;
     private TextView connectionStatus;
     private TextView scanStatus;
@@ -51,6 +51,7 @@ public class DashboardActivity extends AppCompatActivity {
     private boolean connected;
     private boolean scanning;
     private boolean adminMode;
+    private RadarSettings activeSettings;
     private final Map<String, RadarCardViews> radarCards = new HashMap<>();
     private final Map<String, String> radarNames = new HashMap<>();
     private final Map<String, List<RadarReading>> readingsByRadar = new HashMap<>();
@@ -60,7 +61,11 @@ public class DashboardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        adminPanel = findViewById(R.id.adminPanel);
+        drawer = findViewById(R.id.manageDrawer);
+        drawer.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        android.view.View sheet = findViewById(R.id.manageSheet);
+        sheet.getLayoutParams().width = Math.min(dp(340), getResources().getDisplayMetrics().widthPixels * 2 / 3);
+        drawer.setDrawerTitle(android.view.Gravity.RIGHT, "Manage");
         radarCardsContainer = findViewById(R.id.radarCardsContainer);
         connectionStatus = findViewById(R.id.connectionStatus);
         scanStatus = findViewById(R.id.scanStatus);
@@ -101,6 +106,13 @@ public class DashboardActivity extends AppCompatActivity {
 
             @Override
             public void onSettingsReceived(RadarSettings settings) {
+                activeSettings = settings;
+                for (Map.Entry<String, RadarCardViews> entry : radarCards.entrySet()) {
+                    List<RadarReading> history = readingsByRadar.get(entry.getKey());
+                    if (history != null && !history.isEmpty()) {
+                        updateDetection(entry.getValue(), history.get(0));
+                    }
+                }
                 activeSettingsValue.setText(settings.toDisplayLabel());
                 activeSettingsValue.setTextColor(
                         getResources().getColor(R.color.success, getTheme()));
@@ -136,7 +148,27 @@ public class DashboardActivity extends AppCompatActivity {
             }
         });
 
+        findViewById(R.id.adminAccess).setOnClickListener(v -> {
+            if (adminMode) {
+                showRoleMenu(v);
+            } else {
+                requestAdminAccess();
+            }
+        });
         roleMenuButton.setOnClickListener(v -> showRoleMenu(v));
+        findViewById(R.id.drawerStart).setOnClickListener(v -> viewModel.startScanning());
+        findViewById(R.id.drawerStop).setOnClickListener(v -> viewModel.stopScanning());
+        findViewById(R.id.adminLogout).setOnClickListener(v -> setAdminMode(false));
+        android.widget.Spinner accuracy = findViewById(R.id.accuracyMode);
+        android.widget.ArrayAdapter<String> modes = new android.widget.ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, new String[]{"Fast", "Normal", "Slow"});
+        accuracy.setAdapter(modes);
+        accuracy.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View row, int position, long id) {
+                repository.setPollInterval(250L << position);
+            }
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
         addRadarButton.setOnClickListener(v -> {
             if (adminMode && connected) {
                 addRadarButton.setEnabled(false);
@@ -193,6 +225,10 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void showRoleMenu(android.view.View anchor) {
+        if (adminMode) {
+            drawer.openDrawer(android.view.Gravity.RIGHT);
+            return;
+        }
         android.widget.PopupMenu menu = new android.widget.PopupMenu(this, anchor);
         if (adminMode) {
             menu.getMenu().add("Admin logout");
@@ -284,7 +320,10 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void setAdminMode(boolean enabled) {
         adminMode = enabled;
-        adminPanel.setVisibility(enabled ? android.view.View.VISIBLE : android.view.View.GONE);
+        ((Button) findViewById(R.id.adminAccess)).setText(enabled ? "Admin • signed in" : "Admin");
+        sendSettingsButton.setEnabled(enabled && connected);
+        drawer.setDrawerLockMode(enabled ? androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_UNLOCKED
+                : androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         addRadarButton.setVisibility(enabled ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 
@@ -343,6 +382,10 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void connectToBackend(String baseUrl) {
+        activeSettings = null;
+        readingsByRadar.clear();
+        renderReadings();
+        renderRadars(java.util.Collections.emptyList());
         connectionStatus.setText("CONNECTING");
         connectionStatus.setTextColor(
                 getResources().getColor(R.color.accent, getTheme()));
@@ -368,6 +411,8 @@ public class DashboardActivity extends AppCompatActivity {
         connectButton.setEnabled(true);
         scanButton.setText(isScanning ? "Stop scan" : "Start scan");
         scanButton.setEnabled(isConnected);
+        findViewById(R.id.drawerStart).setEnabled(isConnected && !isScanning);
+        findViewById(R.id.drawerStop).setEnabled(isConnected && isScanning);
         sendSettingsButton.setEnabled(isConnected && adminMode);
         addRadarButton.setEnabled(isConnected);
         for (RadarCardViews card : radarCards.values()) {
@@ -415,9 +460,7 @@ public class DashboardActivity extends AppCompatActivity {
         card.setLayoutParams(cardParams);
 
         TextView title = new TextView(this);
-        title.setText(radarCards.isEmpty()
-                ? "LIVE RADAR"
-                : "LIVE RADAR  ·  " + radar.getName());
+        title.setText(radar.getName());
         title.setTextColor(getResources().getColor(R.color.accent, getTheme()));
         title.setTextSize(11);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -436,9 +479,9 @@ public class DashboardActivity extends AppCompatActivity {
         valuesParams.topMargin = dp(8);
         TextView distance = createMetric(values, "DISTANCE", "-- cm");
         TextView angle = createMetric(values, "ANGLE", "-- deg");
-        TextView count = createMetric(values, "SCANS", "0");
+        TextView detection = createMetric(values, "DETECTED", "—");
         card.addView(values, valuesParams);
-        return new RadarCardViews(card, radarView, distance, angle, count);
+        return new RadarCardViews(card, radarView, distance, angle, detection);
     }
 
     private TextView createMetric(LinearLayout parent, String label, String initialValue) {
@@ -474,10 +517,15 @@ public class DashboardActivity extends AppCompatActivity {
         }
         card.distanceValue.setText(reading.getDistanceLabel());
         card.angleValue.setText(reading.getAngleLabel());
-        card.readingCount.setText(String.valueOf(count));
+        updateDetection(card, reading);
         card.radarView.setReading(reading.getDistanceCm(), reading.getAngleDegrees(), scanning);
         readingsByRadar.put(radarId, readings);
         renderReadings();
+    }
+
+    private void updateDetection(RadarCardViews card, RadarReading reading) {
+        card.detectionValue.setText(activeSettings == null ? "—"
+                : reading.getDistanceCm() <= activeSettings.getSensitivityCm() ? "Yes" : "No");
     }
 
     private void renderReadings() {
@@ -518,15 +566,15 @@ public class DashboardActivity extends AppCompatActivity {
         final RadarView radarView;
         final TextView distanceValue;
         final TextView angleValue;
-        final TextView readingCount;
+        final TextView detectionValue;
 
         RadarCardViews(LinearLayout container, RadarView radarView, TextView distanceValue,
-                       TextView angleValue, TextView readingCount) {
+                       TextView angleValue, TextView detectionValue) {
             this.container = container;
             this.radarView = radarView;
             this.distanceValue = distanceValue;
             this.angleValue = angleValue;
-            this.readingCount = readingCount;
+            this.detectionValue = detectionValue;
         }
     }
 

@@ -13,12 +13,14 @@ public class RadarView extends View {
     private float targetDistance;
     private float targetAngle;
     private boolean sweepEnabled;
+    private boolean hasReading;
 
     public RadarView(Context context, AttributeSet attrs) {
         super(context, attrs);
     }
 
     public void setReading(float distanceCm, float angleDegrees, boolean scanning) {
+        hasReading = true;
         targetDistance = distanceCm;
         targetAngle = angleDegrees;
         sweepEnabled = scanning;
@@ -35,8 +37,8 @@ public class RadarView extends View {
         super.onDraw(canvas);
 
         float cx = getWidth() / 2f;
-        float cy = getHeight() * 0.82f;
-        float radius = Math.min(getWidth() * 0.44f, getHeight() * 0.68f);
+        float cy = getHeight() / 2f;
+        float radius = Math.min(getWidth() * 0.44f, getHeight() * 0.42f);
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(dp(1));
@@ -44,12 +46,10 @@ public class RadarView extends View {
 
         for (int i = 1; i <= 4; i++) {
             float ringRadius = radius * i / 4f;
-            canvas.drawArc(cx - ringRadius, cy - ringRadius,
-                    cx + ringRadius, cy + ringRadius,
-                    180f, 180f, false, paint);
+            canvas.drawCircle(cx, cy, ringRadius, paint);
         }
 
-        for (int i = 0; i <= 6; i++) {
+        for (int i = 0; i < 12; i++) {
             float angle = (float) Math.toRadians(180f - i * 30f);
             float ex = cx + (float) Math.cos(angle) * radius;
             float ey = cy - (float) Math.sin(angle) * radius;
@@ -64,8 +64,8 @@ public class RadarView extends View {
         canvas.drawText("90", cx, cy - radius - dp(8), paint);
         canvas.drawText("0", cx + radius + dp(6), cy + dp(14), paint);
 
-        if (sweepEnabled) {
-            float sweepRadians = (float) Math.toRadians(180f - targetAngle);
+        if (hasReading && sweepEnabled) {
+            float sweepRadians = (float) Math.toRadians(targetAngle);
             paint.setColor(Color.rgb(54, 214, 229));
             paint.setStrokeWidth(dp(2));
             paint.setStyle(Paint.Style.STROKE);
@@ -77,13 +77,15 @@ public class RadarView extends View {
 
         float normalizedDistance = Math.max(0f, Math.min(1f, targetDistance / 120f));
         float pointRadius = radius * normalizedDistance;
-        float pointRadians = (float) Math.toRadians(180f - targetAngle);
+        float pointRadians = (float) Math.toRadians(targetAngle);
         float px = cx + (float) Math.cos(pointRadians) * pointRadius;
         float py = cy - (float) Math.sin(pointRadians) * pointRadius;
 
         paint.setColor(Color.rgb(79, 235, 173));
         paint.setStyle(Paint.Style.FILL);
-        canvas.drawCircle(px, py, dp(5), paint);
+        if (hasReading) {
+            canvas.drawCircle(px, py, dp(5), paint);
+        }
 
         paint.setColor(Color.rgb(54, 214, 229));
         canvas.drawCircle(cx, cy, dp(4), paint);
