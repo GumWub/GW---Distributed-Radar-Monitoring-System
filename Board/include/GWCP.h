@@ -69,12 +69,13 @@ enum class State : uint8_t
 };
 
 //Easier to understand the underlying logic
-using packet = uint8_t;
+using packet_t = uint8_t;
+using payload_t = uint8_t;
 
 struct Packet_D
 {
     uint8_t number;
-    uint8_t payload;
+    payload_t payload;
 };
 
 struct Packet_S
@@ -102,8 +103,8 @@ class GWCP_CLASS{
 
 private :
 
-    void (*Send)(packet pack);
-    packet (*Receive)();
+    void (*Send)(packet_t pack);
+    packet_t (*Receive)();
 
 
     InitData m_init_data;
@@ -114,17 +115,21 @@ private :
 
 
     //Helpers
-    uint8_t EncodePacket(packet* target, const Packet& packet);
-    uint8_t DecodePacket(Packet* target, const packet& packet);
-    bool IsDataPacket(GWCP::packet packet);
+    uint8_t EncodePacket(packet_t* target, const Packet& packet);
+    uint8_t DecodePacket(Packet* target, const packet_t& packet);
+    uint8_t CraftPacket(Packet* target, const uint8_t& number, const payload_t& payload);
+    uint8_t CraftPacket(Packet* target, const StatusPacketType& type, const uint8_t& number, const DataStructType& strtype);
+    bool IsDataPacket(const Packet& packet) const;
+    bool IsDataPacket(const packet_t& packet) const;
+    bool IsValidPacket(const Packet& packet) const;
 
     //Read
-    packet ReadStatusPacket();
-    packet ReadDataPacket();
+    packet_t ReadStatusPacket();
+    packet_t ReadDataPacket();
     
 
     //Send
-    void SendInitPacket(DataStructType type);
+    void SendInitPacket(const Packet& packet);
     void SendStatusPacket(StatusPacketType type, uint8_t number);
     void SendDataPacket(uint8_t number, uint8_t payload);
 
