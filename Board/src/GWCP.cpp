@@ -1,13 +1,22 @@
 #include "GWCP.h"
 
-    //Helpers
+    //constructor:
+    GWCP::GWCP_CLASS::GWCP_CLASS(void (*send)(packet_t pack), packet_t (*receive)(), uint8_t priority):
+    Send(send),
+    Receive(receive),
+    m_priority(priority),
+    m_state(State::free)
+    {
+    }
 
     //TODO: Optimize?
-    uint8_t GWCP::GWCP_CLASS::EncodePacket(packet_t* target , const Packet& packet)
+
+    //======================Custom Codec==========================
+    GWCP::status GWCP::GWCP_CLASS::EncodePacket(packet_t* target , const Packet& packet)
     {
 
         if(target == nullptr)
-            return 1;
+            return failure;
         
         packet_t pack = 0;//Create an empty packet
 
@@ -15,28 +24,27 @@
         if(packet.id == ID::DataPacket)
         {
             if(!IsValidPacket(packet))
-                return 1;
+                return failure;
         
             pack = (static_cast<uint8_t>(ID::DataPacket) << 7) | (packet.packet.data.number << 5) | packet.packet.data.payload;
             *target = pack;
 
-            return 0;
+            return success;
         }
         
         //byte - status packet = |0|00|00|000 ==> first section is the ID, 2nd is Status Type, 3rd is number and last is to determine our target struct
         if(!IsValidPacket(packet))
-            return 1;
+            return failure;
         
         pack = (static_cast<uint8_t>(ID::StatusPacket) << 7) | (static_cast<uint8_t>(packet.packet.status.type) << 5) | (packet.packet.status.number << 3) | static_cast<uint8_t>(packet.packet.status.strtype);
         *target = pack;
 
-        return 0;
+        return success;
     }
-
-    uint8_t GWCP::GWCP_CLASS::DecodePacket(Packet* target, const packet_t& packet)
+    GWCP::status GWCP::GWCP_CLASS::DecodePacket(Packet* target, const packet_t& packet)
     {
         if(target == nullptr)
-            return 1;
+            return failure;
 
         Packet temp_packet;
 
@@ -46,10 +54,10 @@
             temp_packet.packet.data.payload = (0b00011111 & packet);
 
             if(!IsValidPacket(temp_packet))
-                return 1;
+                return failure;
 
             *target = temp_packet;
-            return 0;
+            return success;
         }
 
         temp_packet.id = ID::StatusPacket;
@@ -58,17 +66,19 @@
         temp_packet.packet.status.strtype = static_cast<DataStructType>((0b00000111 & packet));
 
         if(!IsValidPacket(temp_packet))
-            return 1;
+            return failure;
 
         *target = temp_packet;
-        return 0;
+        return success;
         
     }
+    //============================================================
 
-    uint8_t GWCP::GWCP_CLASS::CraftPacket(Packet* target, const uint8_t& number, const payload_t& payload)
+    //================Logical Packet Crafting Unit================
+    GWCP::status GWCP::GWCP_CLASS::CraftPacket(Packet* target, const uint8_t& number, const payload_t& payload)
     {
         if(target == nullptr)
-            return 1;
+            return failure;
         
         Packet packet;
 
@@ -78,14 +88,14 @@
         packet.packet.data.payload = payload;
 
         if(!IsValidPacket(packet))
-            return 1;
+            return failure;
         *target = packet;
-        return 0;
+        return success;
     }
-    uint8_t GWCP::GWCP_CLASS::CraftPacket(Packet* target, const StatusPacketType& type, const uint8_t& number, const DataStructType& strtype)
+    GWCP::status GWCP::GWCP_CLASS::CraftPacket(Packet* target, const StatusPacketType& type, const DataStructType& strtype, const uint8_t& number)
     {
         if(target == nullptr)
-            return 1;
+            return failure;
 
         Packet packet;
 
@@ -97,22 +107,22 @@
 
 
         if(!IsValidPacket(packet))
-            return 1;
+            return failure;
 
         *target = packet;
-        return 0;
+        return success;
     }
+    //============================================================
 
+    //Helpers
     bool GWCP::GWCP_CLASS::IsDataPacket(const packet_t& packet) const
     {
         return packet>>7;
     }
-
     bool GWCP::GWCP_CLASS::IsDataPacket(const Packet& packet) const
     {
         return static_cast<bool>(packet.id);
     }
-
     bool GWCP::GWCP_CLASS::IsValidPacket(const Packet& packet) const
     {
         if(IsDataPacket(packet))
@@ -123,7 +133,7 @@
             return true;
         }
 
-        if( ((packet.packet.status.type != StatusPacketType::SREJ) && packet.packet.status.number != 0 ) || packet.packet.status.strtype == DataStructType::NULL || (packet.packet.status.strtype > DataStructType::Max) || packet.packet.status.number > 3)
+        if( ((packet.packet.status.type == StatusPacketType::WFC) && packet.packet.status.number != 0 ) || packet.packet.status.strtype == DataStructType::NULL || (packet.packet.status.strtype > DataStructType::Max) || packet.packet.status.number > 3)
             return false;
 
         return true;
@@ -132,43 +142,61 @@
 
 
     //Read
-    GWCP::packet_t GWCP::GWCP_CLASS::ReadStatusPacket()
+    GWCP::status GWCP::GWCP_CLASS::ReceivePacket(Packet* target)
     {
+        if(target == nullptr)
+            return failure;
 
-    }
-    GWCP::packet_t GWCP::GWCP_CLASS::ReadDataPacket()
-    {
+        packet_t packet = Receive();
+        Packet temp_target;
 
+        status res = DecodePacket(&temp_target, packet);
+
+        if(res)
+            return res;
+
+        *target = temp_target;
+        return res;
     }
-    
 
 
     //Send
-    void GWCP::GWCP_CLASS::SendInitPacket(const Packet& packet)
+    GWCP::status GWCP::GWCP_CLASS::SendPacket(const DataStructType& strtype, StatusPacketType type, uint8_t number)
     {
-        packet_t initPacket;
+        if(type == StatusPacketType::Init && number != m_priority)
+            return failure;
+        
+        Packet logicalPacket;
+        status res = CraftPacket(&logicalPacket, type, strtype, number);
 
-        if(EncodePacket(&initPacket, packet) > 0)
-            return;
+        if(res)
+            return res;//return failure
 
-        Send(initPacket);
+        packet_t packet;
+        res = EncodePacket(&packet, logicalPacket);
 
+        if(res)
+            return res;//return failure
+
+        Send(packet);
+        return res;//return success
     }
-    void GWCP::GWCP_CLASS::SendStatusPacket(GWCP::StatusPacketType type, uint8_t number = 0)
+    GWCP::status GWCP::GWCP_CLASS::SendPacket(const uint8_t& number, const uint8_t& payload)
     {
-        packet_t statusPacket;
+        Packet logicalPacket;
+        status res = CraftPacket(&logicalPacket, number, payload);
 
-        //Encode
+        if(res)
+            return res;//return failure
 
-        Send(statusPacket);
-    }
+        packet_t packet;
+        res = EncodePacket(&packet, logicalPacket);
 
-    void GWCP::GWCP_CLASS::SendDataPacket(uint8_t number, uint8_t payload){
-        packet_t dataPacket;
+        if(res)
+            return res;//return failure
 
-        //Encode
-
-        Send(dataPacket);
+        Send(packet);
+        return res;//return success
     }
 
 

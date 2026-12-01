@@ -72,6 +72,10 @@ enum class State : uint8_t
 using packet_t = uint8_t;
 using payload_t = uint8_t;
 
+using status = bool;
+constexpr bool success = false;
+constexpr bool failure = true;
+
 struct Packet_D
 {
     uint8_t number;
@@ -106,35 +110,37 @@ private :
     void (*Send)(packet_t pack);
     packet_t (*Receive)();
 
-
-    InitData m_init_data;
-    ScanSettings m_settings;
-    ScanResult m_result;
-
-    void* m_struct_arr[3];
-
+    State m_state;//refuse any init packet if busy
+    uint8_t m_priority;// if we sent an init packet and we received an init packet instead of a reply to our init, behave according to our priority
 
     //Helpers
-    uint8_t EncodePacket(packet_t* target, const Packet& packet);
-    uint8_t DecodePacket(Packet* target, const packet_t& packet);
-    uint8_t CraftPacket(Packet* target, const uint8_t& number, const payload_t& payload);
-    uint8_t CraftPacket(Packet* target, const StatusPacketType& type, const uint8_t& number, const DataStructType& strtype);
     bool IsDataPacket(const Packet& packet) const;
     bool IsDataPacket(const packet_t& packet) const;
     bool IsValidPacket(const Packet& packet) const;
 
-    //Read
-    packet_t ReadStatusPacket();
-    packet_t ReadDataPacket();
+
+    //======================Custom Codec==========================
+    status EncodePacket(packet_t* target, const Packet& packet);
+    status DecodePacket(Packet* target, const packet_t& packet);
+    //============================================================
+
+    //================Logical Packet Crafting Unit================
+    status CraftPacket(Packet* target, const uint8_t& number, const payload_t& payload);
+    status CraftPacket(Packet* target, const StatusPacketType& type, const DataStructType& strtype, const uint8_t& number);
+    //============================================================
     
+    //Receive
+    status ReceivePacket(Packet* target);
 
     //Send
-    void SendInitPacket(const Packet& packet);
-    void SendStatusPacket(StatusPacketType type, uint8_t number);
-    void SendDataPacket(uint8_t number, uint8_t payload);
+    status SendPacket(const DataStructType& strtype, StatusPacketType type, uint8_t numbers);
+    status SendPacket(const uint8_t& number, const uint8_t& payload);
 
     
 public :
+
+    //constructor:
+    GWCP_CLASS(void (*send)(packet_t pack), packet_t (*receive)(), uint8_t priority);
 
     void ReceiveData(DataStructType type, void* structure);
     void SendData(DataStructType type, void* structure);
