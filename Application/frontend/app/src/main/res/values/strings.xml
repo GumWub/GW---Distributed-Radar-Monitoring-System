@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">GumWub Radar</string>
-    <string name="splash_logo_description">Yhwach logo</string>
     <string name="admin_login_title">Admin login</string>
     <string name="admin_login_username">Username</string>
     <string name="admin_login_password">Password</string>

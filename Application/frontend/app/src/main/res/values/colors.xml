@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
     <color name="background">#080F19</color>
     <color name="surface">#101D2D</color>
     <color name="surface_high">#142638</color>
@@ -10,4 +8,8 @@
     <color name="warning">#F0B56A</color>
     <color name="muted">#8193A8</color>
     <color name="text_primary">#F2F7FC</color>
+    <color name="surface_border">#1C3045</color>
+    <color name="radar_grid">#2A4456</color>
+    <color name="radar_label">#69899C</color>
+    <color name="radar_target">#4FEBAD</color>
 </resources>

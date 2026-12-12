@@ -3,28 +3,22 @@ package com.example.testapp;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Color;
 import android.util.AttributeSet;
 import android.view.View;
 
 public class RadarView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private float targetDistance;
-    private float targetAngle;
+    private RadarReading reading;
     private boolean sweepEnabled;
-    private boolean hasReading;
 
     public RadarView(Context context, AttributeSet attrs) {
         super(context, attrs);
     }
 
-    public void setReading(float distanceCm, float angleDegrees, boolean scanning) {
-        hasReading = true;
-        targetDistance = distanceCm;
-        targetAngle = angleDegrees;
-        sweepEnabled = scanning;
-        invalidate();
+    public void setReading(RadarReading reading, boolean scanning) {
+        this.reading = reading;
+        setSweepEnabled(scanning);
     }
 
     public void setSweepEnabled(boolean enabled) {
@@ -42,7 +36,7 @@ public class RadarView extends View {
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(dp(1));
-        paint.setColor(Color.rgb(42, 68, 86));
+        paint.setColor(getContext().getColor(R.color.radar_grid));
 
         for (int i = 1; i <= 4; i++) {
             float ringRadius = radius * i / 4f;
@@ -59,35 +53,27 @@ public class RadarView extends View {
         paint.setStyle(Paint.Style.FILL);
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTextSize(dp(9));
-        paint.setColor(Color.rgb(105, 137, 156));
+        paint.setColor(getContext().getColor(R.color.radar_label));
         canvas.drawText("180", cx - radius - dp(6), cy + dp(14), paint);
         canvas.drawText("90", cx, cy - radius - dp(8), paint);
         canvas.drawText("0", cx + radius + dp(6), cy + dp(14), paint);
 
-        if (hasReading && sweepEnabled) {
-            float sweepRadians = (float) Math.toRadians(targetAngle);
-            paint.setColor(Color.rgb(54, 214, 229));
-            paint.setStrokeWidth(dp(2));
-            paint.setStyle(Paint.Style.STROKE);
-            canvas.drawLine(cx, cy,
-                    cx + (float) Math.cos(sweepRadians) * radius,
-                    cy - (float) Math.sin(sweepRadians) * radius,
-                    paint);
+        if (reading != null) {
+            // Sur un écran, l'axe vertical descend : on soustrait donc le sinus.
+            double angle = Math.toRadians(reading.getAngleDegrees());
+            float dx = (float) Math.cos(angle);
+            float dy = (float) Math.sin(angle);
+            if (sweepEnabled) {
+                paint.setColor(getContext().getColor(R.color.accent));
+                paint.setStrokeWidth(dp(2));
+                canvas.drawLine(cx, cy, cx + dx * radius, cy - dy * radius, paint);
+            }
+            float distance = radius * Math.max(0f, Math.min(1f, reading.getDistanceCm() / 120f));
+            paint.setColor(getContext().getColor(R.color.radar_target));
+            canvas.drawCircle(cx + dx * distance, cy - dy * distance, dp(5), paint);
         }
 
-        float normalizedDistance = Math.max(0f, Math.min(1f, targetDistance / 120f));
-        float pointRadius = radius * normalizedDistance;
-        float pointRadians = (float) Math.toRadians(targetAngle);
-        float px = cx + (float) Math.cos(pointRadians) * pointRadius;
-        float py = cy - (float) Math.sin(pointRadians) * pointRadius;
-
-        paint.setColor(Color.rgb(79, 235, 173));
-        paint.setStyle(Paint.Style.FILL);
-        if (hasReading) {
-            canvas.drawCircle(px, py, dp(5), paint);
-        }
-
-        paint.setColor(Color.rgb(54, 214, 229));
+        paint.setColor(getContext().getColor(R.color.accent));
         canvas.drawCircle(cx, cy, dp(4), paint);
     }
 
