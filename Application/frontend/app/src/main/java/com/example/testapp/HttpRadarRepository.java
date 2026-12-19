@@ -1,8 +1,8 @@
 package com.example.testapp;
 
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.net.Uri;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -17,16 +17,26 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
-public class HttpRadarRepository implements RadarRepository {
+public class HttpRadarRepository {
+    public interface Listener {
+        void onConnectionChanged(boolean connected);
+        void onRadarsChanged(List<RadarDevice> radars);
+        void onReading(String radarId, RadarReading reading);
+        void onSettingsReceived(RadarSettings settings);
+        void onError(String message);
+    }
+
     public interface AuthenticationCallback {
         void onSuccess();
         void onFailure(String message);
@@ -40,268 +50,210 @@ public class HttpRadarRepository implements RadarRepository {
             Executors.newSingleThreadScheduledExecutor();
     private Listener listener;
     private ScheduledFuture<?> pollTask;
-    private String baseUrl;
-    private List<RadarDevice> radars = Collections.emptyList();
-    private final Set<String> radarErrorsReported = new HashSet<>();
-    private int generation;
-    private volatile boolean connected;
-    private volatile boolean scanning;
+    private Session session;
+    private boolean connected;
+    private int scanId;
 
-    @Override
-    public synchronized void setListener(Listener listener) {
+    // Seul le thread réseau modifie les radars de cette connexion.
+    private static class Session {
+        final String url;
+        Map<String, RadarDevice> radars = new LinkedHashMap<>();
+        final Set<String> reportedErrors = new HashSet<>();
+
+        Session(String url) {
+            this.url = url;
+        }
+    }
+
+    public HttpRadarRepository(Listener listener) {
         this.listener = listener;
     }
 
     public void authenticate(String backendUrl, String username, String password,
                              AuthenticationCallback callback) {
-        String normalizedUrl = trimTrailingSlash(backendUrl);
+        // Le réseau travaille en arrière-plan. Le résultat revient sur le thread de l'interface.
         executor.execute(() -> {
-            HttpURLConnection connection = null;
             try {
-                JSONObject body = new JSONObject();
-                body.put("username", username);
-                body.put("password", password);
-                connection = (HttpURLConnection) new URL(
-                        normalizedUrl + "/api/auth/login").openConnection();
-                connection.setRequestMethod("POST");
-                connection.setConnectTimeout(TIMEOUT_MS);
-                connection.setReadTimeout(TIMEOUT_MS);
-                connection.setRequestProperty("Accept", "application/json");
-                connection.setRequestProperty(
-                        "Content-Type", "application/json; charset=utf-8");
-                connection.setDoOutput(true);
-                byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
-                try (OutputStream output = connection.getOutputStream()) {
-                    output.write(payload);
+                JSONObject credentials = new JSONObject();
+                credentials.put("username", username);
+                credentials.put("password", password);
+                String url = trimTrailingSlash(backendUrl) + "/api/auth/login";
+                request("POST", url, credentials);
+                mainHandler.post(callback::onSuccess);
+            } catch (HttpError error) {
+                int status = error.status;
+                String message = "Login failed (HTTP " + status + ").";
+                if (status == HttpURLConnection.HTTP_UNAUTHORIZED
+                        || status == HttpURLConnection.HTTP_FORBIDDEN) {
+                    message = "Username or password is incorrect.";
                 }
-
-                int statusCode = connection.getResponseCode();
-                InputStream responseStream = statusCode >= 200 && statusCode < 300
-                        ? connection.getInputStream() : connection.getErrorStream();
-                readResponse(responseStream);
-                if (statusCode >= 200 && statusCode < 300) {
-                    mainHandler.post(callback::onSuccess);
-                } else if (statusCode == HttpURLConnection.HTTP_UNAUTHORIZED
-                        || statusCode == HttpURLConnection.HTTP_FORBIDDEN) {
-                    mainHandler.post(() -> callback.onFailure(
-                            "Username or password is incorrect."));
-                } else {
-                    mainHandler.post(() -> callback.onFailure(
-                            "Login failed (HTTP " + statusCode + ")."));
-                }
+                reportLoginFailure(callback, message);
             } catch (IOException | JSONException exception) {
-                String message = messageFor(exception, "Could not reach the login server.");
-                mainHandler.post(() -> callback.onFailure(message));
-            } finally {
-                if (connection != null) {
-                    connection.disconnect();
-                }
+                reportLoginFailure(callback, messageFor(exception, "Could not reach the login server."));
             }
         });
     }
 
-    @Override
-    public void connect(String baseUrl) {
-        final int requestGeneration;
-        final String normalizedUrl = trimTrailingSlash(baseUrl);
-        synchronized (this) {
-            generation++;
-            requestGeneration = generation;
-            stopPollingLocked();
-            connected = false;
-            scanning = false;
-            radarErrorsReported.clear();
-            radars = Collections.emptyList();
-            this.baseUrl = normalizedUrl;
-        }
-
-        executor.execute(() -> {
-            try {
-                requestJson("GET", normalizedUrl + "/api/status", null);
-                synchronized (HttpRadarRepository.this) {
-                    if (requestGeneration != generation) {
-                        return;
-                    }
-                    connected = true;
-                }
-                postConnectionChanged(requestGeneration, true);
-                try {
-                    List<RadarDevice> loadedRadars = parseRadars(
-                            requestJson("GET", normalizedUrl + "/api/radars", null));
-                    synchronized (HttpRadarRepository.this) {
-                        if (requestGeneration != generation) {
-                            return;
-                        }
-                        radars = loadedRadars;
-                    }
-                    postRadarsChanged(requestGeneration, loadedRadars);
-                } catch (IOException | JSONException exception) {
-                    postError(requestGeneration,
-                            messageFor(exception, "Could not load radar devices"));
-                }
-                try {
-                    RadarSettings settings = parseSettings(
-                            requestJson("GET", normalizedUrl + "/api/settings", null));
-                    postSettings(requestGeneration, settings);
-                } catch (IOException | JSONException exception) {
-                    postError(requestGeneration,
-                            messageFor(exception, "Could not load backend settings"));
-                }
-            } catch (IOException | JSONException exception) {
-                postError(requestGeneration, messageFor(exception, "Could not connect to backend"));
-            }
-        });
+    private void reportLoginFailure(AuthenticationCallback callback, String message) {
+        mainHandler.post(() -> callback.onFailure(message));
     }
 
-    @Override
-    public synchronized void disconnect() {
-        generation++;
-        scanning = false;
+    public synchronized void connect(String baseUrl) {
+        stopScanning();
         connected = false;
-        stopPollingLocked();
-        postConnectionChanged(generation, false);
+        Session current = new Session(trimTrailingSlash(baseUrl));
+        session = current;
+        executor.execute(() -> loadConnection(current));
     }
 
-    @Override
-    public synchronized void startScanning() {
-        if (!connected || scanning) {
+    private void loadConnection(Session current) {
+        try {
+            get(current, "/api/status");
+            synchronized (this) {
+                if (current != session) return;
+                connected = true;
+            }
+        } catch (IOException | JSONException error) {
+            postError(current, messageFor(error, "Could not connect to backend"));
             return;
         }
-        scanning = true;
-        int pollGeneration = generation;
+        notifyListener(current, observer -> observer.onConnectionChanged(true));
+        attempt(current, "Could not load radar devices", () -> {
+            current.radars = parseRadars(get(current, "/api/radars"));
+            publishRadars(current);
+        });
+        attempt(current, "Could not load backend settings", () -> {
+            RadarSettings settings = parseSettings(get(current, "/api/settings"));
+            notifyListener(current, observer -> observer.onSettingsReceived(settings));
+        });
+    }
+
+    public synchronized void disconnect() {
+        stopScanning();
+        connected = false;
+        session = null;
+        notifyListener(null, observer -> observer.onConnectionChanged(false));
+    }
+
+    public synchronized void startScanning() {
+        if (!connected || pollTask != null) return;
+        Session current = session;
+        int scan = ++scanId;
         pollTask = executor.scheduleWithFixedDelay(
-                () -> pollRadars(pollGeneration), 0, pollIntervalMs, TimeUnit.MILLISECONDS);
+                () -> pollRadars(current, scan), 0, pollIntervalMs, TimeUnit.MILLISECONDS);
+    }
+
+    public synchronized void stopScanning() {
+        if (pollTask != null) {
+            pollTask.cancel(false);
+            pollTask = null;
+            scanId++;
+        }
     }
 
     public synchronized void setPollInterval(long intervalMs) {
         if (intervalMs == pollIntervalMs) return;
         pollIntervalMs = intervalMs;
-        if (scanning) {
+        if (pollTask != null) {
             stopScanning();
             startScanning();
         }
     }
 
-    private void pollRadars(int pollGeneration) {
-        List<RadarDevice> currentRadars;
-        synchronized (this) {
-            if (!scanning || pollGeneration != generation) {
-                return;
-            }
-            currentRadars = new ArrayList<>(radars);
-        }
-        for (RadarDevice radar : currentRadars) {
-            if (!isCurrentScan(pollGeneration)) {
-                return;
-            }
-            pollRadar(pollGeneration, radar);
-        }
+    private synchronized boolean isCurrentScan(int scan) {
+        return scan == scanId;
     }
 
-    private void pollRadar(int pollGeneration, RadarDevice radar) {
-        String url = baseUrl + "/api/radars/" + Uri.encode(radar.getId()) + "/reading";
-        try {
-            RadarReading reading = parseReading(requestJson("GET", url, null));
-            synchronized (this) {
-                radarErrorsReported.remove(radar.getId());
-            }
-            postReading(pollGeneration, radar.getId(), reading);
-        } catch (IOException | JSONException exception) {
-            boolean report;
-            synchronized (this) {
-                report = radarErrorsReported.add(radar.getId());
-            }
-            if (report) {
-                postError(pollGeneration, radar.getName() + ": "
-                        + messageFor(exception, "Could not read radar data"));
-            }
-        }
-    }
-
-    private synchronized boolean isCurrentScan(int pollGeneration) {
-        return scanning && pollGeneration == generation;
-    }
-
-    @Override
-    public synchronized void stopScanning() {
-        scanning = false;
-        stopPollingLocked();
-    }
-
-    @Override
-    public void addRadar() {
-        final int requestGeneration;
-        final String radarsUrl;
-        final int nextNumber;
-        synchronized (this) {
-            if (!connected || baseUrl == null) {
-                postError(generation, "Connect to the backend before adding a radar");
-                return;
-            }
-            requestGeneration = generation;
-            radarsUrl = baseUrl + "/api/radars";
-            nextNumber = radars.size() + 1;
-        }
-
-        executor.execute(() -> {
-            JSONObject body = new JSONObject();
+    private void pollRadars(Session current, int scan) {
+        for (RadarDevice radar : current.radars.values()) {
+            if (!isCurrentScan(scan)) return;
+            String id = radar.id;
             try {
-                body.put("name", "Radar " + nextNumber);
-                RadarDevice created = parseRadar(requestJson("POST", radarsUrl, body));
-                List<RadarDevice> updated;
-                synchronized (HttpRadarRepository.this) {
-                    if (requestGeneration != generation) {
-                        return;
-                    }
-                    updated = new ArrayList<>(radars);
-                    for (RadarDevice existing : updated) {
-                        if (existing.getId().equals(created.getId())) {
-                            throw new IOException("Backend returned a duplicate radar ID");
-                        }
-                    }
-                    updated.add(created);
-                    radars = updated;
+                RadarReading reading = parseReading(get(current, "/api/radars/" + Uri.encode(id) + "/reading"));
+                if (!isCurrentScan(scan)) return;
+                current.reportedErrors.remove(id);
+                notifyListener(current, observer -> {
+                    if (isCurrentScan(scan)) observer.onReading(id, reading);
+                });
+            } catch (IOException | JSONException error) {
+                if (isCurrentScan(scan) && current.reportedErrors.add(id)) {
+                    postError(current, radar.name + ": " + messageFor(error, "Could not read radar data"));
                 }
-                postRadarsChanged(requestGeneration, updated);
-            } catch (IOException | JSONException exception) {
-                postError(requestGeneration, messageFor(exception, "Could not add radar"));
             }
-        });
+        }
     }
 
-    @Override
-    public void sendSettings(RadarSettings settings) {
-        final int requestGeneration;
-        final String settingsUrl;
-        synchronized (this) {
-            if (!connected || baseUrl == null) {
-                postError(generation, "Connect to the backend before saving settings");
-                return;
-            }
-            requestGeneration = generation;
-            settingsUrl = baseUrl + "/api/settings";
+    public synchronized void addRadar() {
+        Session current = session;
+        if (!connected) {
+            postError(current, "Connect to the backend before adding a radar");
+            return;
         }
-
-        executor.execute(() -> {
-            JSONObject body = new JSONObject();
-            try {
-                body.put("robotCoverage", settings.getRobotCoverage());
-                body.put("motorSweepDegrees", settings.getMotorSweepDegrees());
-                body.put("sensitivityCm", settings.getSensitivityCm());
-                requestJson("PUT", settingsUrl, body);
-                postSettings(requestGeneration, settings);
-            } catch (IOException | JSONException exception) {
-                postError(requestGeneration,
-                        messageFor(exception, "Could not save backend settings"));
+        executor.execute(() -> attempt(current, "Could not add radar", () -> {
+            JSONObject body = new JSONObject().put("name", "Radar " + (current.radars.size() + 1));
+            RadarDevice created = parseRadar(requestJson("POST", current.url + "/api/radars", body));
+            if (current.radars.putIfAbsent(created.id, created) != null) {
+                throw new IOException("Backend returned a duplicate radar ID");
             }
-        });
+            publishRadars(current);
+        }));
+    }
+
+    private void publishRadars(Session current) {
+        List<RadarDevice> snapshot = new ArrayList<>(current.radars.values());
+        notifyListener(current, observer -> observer.onRadarsChanged(snapshot));
+    }
+
+    public synchronized void sendSettings(RadarSettings settings) {
+        Session current = session;
+        if (!connected) {
+            postError(current, "Connect to the backend before saving settings");
+            return;
+        }
+        executor.execute(() -> attempt(current, "Could not save backend settings", () -> {
+            JSONObject body = new JSONObject();
+            body.put("robotCoverage", settings.getRobotCoverage());
+            body.put("motorSweepDegrees", settings.getMotorSweepDegrees());
+            body.put("sensitivityCm", settings.getSensitivityCm());
+            requestJson("PUT", current.url + "/api/settings", body);
+            notifyListener(current, observer -> observer.onSettingsReceived(settings));
+        }));
+    }
+
+    private interface NetworkAction {
+        void run() throws IOException, JSONException;
+    }
+
+    private void attempt(Session current, String fallback, NetworkAction action) {
+        try {
+            action.run();
+        } catch (IOException | JSONException error) {
+            postError(current, messageFor(error, fallback));
+        }
+    }
+
+    private JSONObject get(Session current, String path) throws IOException, JSONException {
+        return requestJson("GET", current.url + path, null);
     }
 
     private JSONObject requestJson(String method, String endpoint, JSONObject body)
             throws IOException, JSONException {
-        HttpURLConnection connection = null;
+        String response = request(method, endpoint, body);
+        return response.isEmpty() ? new JSONObject() : new JSONObject(response);
+    }
+
+    private static class HttpError extends IOException {
+        final int status;
+
+        HttpError(int status, String body) {
+            super("Backend returned HTTP " + status + (body.isEmpty() ? "" : ": " + body));
+            this.status = status;
+        }
+    }
+
+    private String request(String method, String endpoint, JSONObject body) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
         try {
-            connection = (HttpURLConnection) new URL(endpoint).openConnection();
             connection.setRequestMethod(method);
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
@@ -309,28 +261,18 @@ public class HttpRadarRepository implements RadarRepository {
             if (body != null) {
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
                 try (OutputStream output = connection.getOutputStream()) {
-                    output.write(payload);
+                    output.write(body.toString().getBytes(StandardCharsets.UTF_8));
                 }
             }
 
             int statusCode = connection.getResponseCode();
-            InputStream responseStream = statusCode >= 200 && statusCode < 300
-                    ? connection.getInputStream() : connection.getErrorStream();
-            String response = readResponse(responseStream);
             if (statusCode < 200 || statusCode >= 300) {
-                throw new IOException("Backend returned HTTP " + statusCode
-                        + (response.isEmpty() ? "" : ": " + response));
+                throw new HttpError(statusCode, readResponse(connection.getErrorStream()));
             }
-            if (response.isEmpty()) {
-                return new JSONObject();
-            }
-            return new JSONObject(response);
+            return readResponse(connection.getInputStream());
         } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
+            connection.disconnect();
         }
     }
 
@@ -349,37 +291,32 @@ public class HttpRadarRepository implements RadarRepository {
         return response.toString();
     }
 
-    private List<RadarDevice> parseRadars(JSONObject response) throws JSONException, IOException {
+    private Map<String, RadarDevice> parseRadars(JSONObject response) throws JSONException, IOException {
         JSONArray items = response.optJSONArray("data");
-        if (items == null) {
-            items = response.optJSONArray("radars");
-        }
-        if (items == null) {
-            JSONObject data = response.optJSONObject("data");
-            if (data != null) {
-                items = data.optJSONArray("radars");
-            }
-        }
+        if (items == null) items = response.optJSONArray("radars");
+        if (items == null) items = dataObject(response).optJSONArray("radars");
         if (items == null) {
             throw new IOException("Backend response must include a radars array");
         }
-        List<RadarDevice> result = new ArrayList<>();
-        Set<String> ids = new HashSet<>();
+        Map<String, RadarDevice> result = new LinkedHashMap<>();
         for (int index = 0; index < items.length(); index++) {
             RadarDevice radar = parseRadar(items.getJSONObject(index));
-            if (!ids.add(radar.getId())) {
+            if (result.putIfAbsent(radar.id, radar) != null) {
                 throw new IOException("Backend returned duplicate radar IDs");
             }
-            result.add(radar);
         }
         return result;
     }
 
-    private RadarDevice parseRadar(JSONObject response) throws JSONException, IOException {
+    private JSONObject dataObject(JSONObject response) {
         JSONObject data = response.optJSONObject("data");
-        JSONObject radar = data == null ? response : data;
+        return data == null ? response : data;
+    }
+
+    private RadarDevice parseRadar(JSONObject response) throws JSONException, IOException {
+        JSONObject radar = dataObject(response);
         String id = radar.getString("id").trim();
-        String name = radar.optString("name", "").trim();
+        String name = radar.optString("name", id).trim();
         if (id.isEmpty()) {
             throw new IOException("Backend returned a radar without an ID");
         }
@@ -387,8 +324,7 @@ public class HttpRadarRepository implements RadarRepository {
     }
 
     private RadarSettings parseSettings(JSONObject response) throws JSONException, IOException {
-        JSONObject data = response.optJSONObject("data");
-        JSONObject settings = data == null ? response : data;
+        JSONObject settings = dataObject(response);
         int coverage = settings.getInt("robotCoverage");
         int sweep = settings.getInt("motorSweepDegrees");
         int sensitivity = settings.getInt("sensitivityCm");
@@ -400,14 +336,11 @@ public class HttpRadarRepository implements RadarRepository {
     }
 
     private RadarReading parseReading(JSONObject response) throws JSONException, IOException {
-        JSONObject data = response.optJSONObject("data");
-        JSONObject reading = data == null ? response : data;
-        double distance = reading.has("distanceCm")
-                ? reading.getDouble("distanceCm") : reading.getDouble("distance");
-        double angle = reading.has("angleDegrees")
-                ? reading.getDouble("angleDegrees") : reading.getDouble("angle");
-        if (Double.isNaN(distance) || Double.isInfinite(distance) || distance < 0
-                || Double.isNaN(angle) || Double.isInfinite(angle) || angle < 0 || angle > 180) {
+        JSONObject reading = dataObject(response);
+        double distance = reading.getDouble(reading.has("distanceCm") ? "distanceCm" : "distance");
+        double angle = reading.getDouble(reading.has("angleDegrees") ? "angleDegrees" : "angle");
+        if (!Double.isFinite(distance) || distance < 0
+                || !Double.isFinite(angle) || angle < 0 || angle > 180) {
             throw new IOException("Backend returned invalid radar values");
         }
         return new RadarReading((float) distance, (float) angle, System.currentTimeMillis());
@@ -426,93 +359,27 @@ public class HttpRadarRepository implements RadarRepository {
         return message == null || message.trim().isEmpty() ? fallback : message;
     }
 
-    private void stopPollingLocked() {
-        if (pollTask != null) {
-            pollTask.cancel(false);
-            pollTask = null;
-        }
-    }
-
-    private void postConnectionChanged(int callbackGeneration, boolean isConnected) {
+    // Une ancienne connexion ne doit plus envoyer de résultats à l'écran.
+    private void notifyListener(Session current, Consumer<Listener> event) {
         mainHandler.post(() -> {
-            Listener currentListener;
-            synchronized (HttpRadarRepository.this) {
-                if (callbackGeneration != generation) {
-                    return;
-                }
-                currentListener = listener;
-            }
-            if (currentListener != null) {
-                currentListener.onConnectionChanged(isConnected);
+            Listener observer = listenerFor(current);
+            if (observer != null) {
+                event.accept(observer);
             }
         });
     }
 
-    private void postReading(int callbackGeneration, String radarId, RadarReading reading) {
-        mainHandler.post(() -> {
-            Listener currentListener;
-            synchronized (HttpRadarRepository.this) {
-                if (callbackGeneration != generation || !scanning) {
-                    return;
-                }
-                currentListener = listener;
-            }
-            if (currentListener != null) {
-                currentListener.onReading(radarId, reading);
-            }
-        });
+    private synchronized Listener listenerFor(Session current) {
+        return session == current ? listener : null;
     }
 
-    private void postRadarsChanged(int callbackGeneration, List<RadarDevice> updatedRadars) {
-        List<RadarDevice> snapshot = Collections.unmodifiableList(new ArrayList<>(updatedRadars));
-        mainHandler.post(() -> {
-            Listener currentListener;
-            synchronized (HttpRadarRepository.this) {
-                if (callbackGeneration != generation) {
-                    return;
-                }
-                currentListener = listener;
-            }
-            if (currentListener != null) {
-                currentListener.onRadarsChanged(snapshot);
-            }
-        });
+    private void postError(Session current, String message) {
+        notifyListener(current, observer -> observer.onError(message));
     }
 
-    private void postSettings(int callbackGeneration, RadarSettings settings) {
-        mainHandler.post(() -> {
-            Listener currentListener;
-            synchronized (HttpRadarRepository.this) {
-                if (callbackGeneration != generation) {
-                    return;
-                }
-                currentListener = listener;
-            }
-            if (currentListener != null) {
-                currentListener.onSettingsReceived(settings);
-            }
-        });
-    }
-
-    private void postError(int callbackGeneration, String message) {
-        mainHandler.post(() -> {
-            Listener currentListener;
-            synchronized (HttpRadarRepository.this) {
-                if (callbackGeneration != generation) {
-                    return;
-                }
-                currentListener = listener;
-            }
-            if (currentListener != null) {
-                currentListener.onError(message);
-            }
-        });
-    }
-
-    @Override
-    public void release() {
+    public synchronized void release() {
         disconnect();
-        setListener(null);
+        listener = null;
         executor.shutdownNow();
     }
 }

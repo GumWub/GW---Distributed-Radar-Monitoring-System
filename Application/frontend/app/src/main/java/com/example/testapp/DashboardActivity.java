@@ -1,559 +1,420 @@
 package com.example.testapp;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.InputType;
-import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowManager;
-import android.app.Dialog;
-import android.widget.Button;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.SeekBar;
 import android.widget.TextView;
+
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.drawerlayout.widget.DrawerLayout;
+
+import com.example.testapp.databinding.ActivityDashboardBinding;
+import com.example.testapp.databinding.DialogAdminLoginBinding;
+import com.example.testapp.databinding.DialogBackendBinding;
+import com.example.testapp.databinding.RadarCardBinding;
+import com.example.testapp.databinding.RadarMetricBinding;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class DashboardActivity extends AppCompatActivity {
-    private static final String PREFERENCES_NAME = "dashboard_preferences";
+public class DashboardActivity extends AppCompatActivity implements HttpRadarRepository.Listener {
+    private static final int HISTORY_LIMIT = 8;
     private static final String KEY_BACKEND_URL = "backend_url";
     private static final String DEFAULT_BACKEND_URL = "http://192.168.1.10:8080";
 
-    private RadarViewModel viewModel;
     private HttpRadarRepository repository;
-    private androidx.drawerlayout.widget.DrawerLayout drawer;
-    private LinearLayout radarCardsContainer;
-    private TextView connectionStatus;
-    private TextView scanStatus;
-    private TextView linkMessage;
-    private TextView roleMenuButton;
-    private LinearLayout readingsContainer;
-    private Button connectButton;
-    private Button scanButton;
-    private Button addRadarButton;
-    private Button sendSettingsButton;
-    private TextView activeSettingsValue;
-    private TextView coverageValue;
-    private TextView motorSweepValue;
-    private TextView sensitivityValue;
-    private android.widget.SeekBar coverageSeek;
-    private android.widget.SeekBar motorSweepSeek;
-    private android.widget.SeekBar sensitivitySeek;
+    private ActivityDashboardBinding ui;
+    private SharedPreferences preferences;
     private boolean connected;
     private boolean scanning;
     private boolean adminMode;
     private RadarSettings activeSettings;
-    private final Map<String, RadarCardViews> radarCards = new HashMap<>();
-    private final Map<String, String> radarNames = new HashMap<>();
+    private final Map<String, RadarCardBinding> radarCards = new HashMap<>();
     private final Map<String, List<RadarReading>> readingsByRadar = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_dashboard);
+        ui = ActivityDashboardBinding.inflate(getLayoutInflater());
+        setContentView(ui.getRoot());
+        preferences = getSharedPreferences("dashboard_preferences", MODE_PRIVATE);
 
-        drawer = findViewById(R.id.manageDrawer);
-        drawer.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
-        android.view.View sheet = findViewById(R.id.manageSheet);
-        sheet.getLayoutParams().width = Math.min(dp(340), getResources().getDisplayMetrics().widthPixels * 2 / 3);
-        drawer.setDrawerTitle(android.view.Gravity.RIGHT, "Manage");
-        radarCardsContainer = findViewById(R.id.radarCardsContainer);
-        connectionStatus = findViewById(R.id.connectionStatus);
-        scanStatus = findViewById(R.id.scanStatus);
-        linkMessage = findViewById(R.id.linkMessage);
-        roleMenuButton = findViewById(R.id.roleMenuButton);
-        readingsContainer = findViewById(R.id.readingsContainer);
-        connectButton = findViewById(R.id.connectButton);
-        scanButton = findViewById(R.id.scanButton);
-        addRadarButton = findViewById(R.id.addRadarButton);
-        sendSettingsButton = findViewById(R.id.sendSettingsButton);
-        activeSettingsValue = findViewById(R.id.activeSettingsValue);
-        coverageValue = findViewById(R.id.coverageValue);
-        motorSweepValue = findViewById(R.id.motorSweepValue);
-        sensitivityValue = findViewById(R.id.sensitivityValue);
-        coverageSeek = findViewById(R.id.coverageSeek);
-        motorSweepSeek = findViewById(R.id.motorSweepSeek);
-        sensitivitySeek = findViewById(R.id.sensitivitySeek);
+        repository = new HttpRadarRepository(this);
+        ui.getRoot().setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        int width = getResources().getDisplayMetrics().widthPixels;
+        ui.manageSheet.getLayoutParams().width = Math.min(dp(340), width * 2 / 3);
+        ui.getRoot().setDrawerTitle(Gravity.RIGHT, "Manage");
+        renderRadars(Collections.emptyList());
+        bindActions();
+        bindSettings();
+    }
 
-        repository = new HttpRadarRepository();
-        viewModel = new RadarViewModel(repository);
-        viewModel.setListener(new RadarViewModel.Listener() {
-            @Override
-            public void onConnectionChanged(boolean connected, boolean scanning) {
-                renderState(connected, scanning);
-            }
-
-            @Override
-            public void onRadarsChanged(List<RadarDevice> radars) {
-                renderRadars(radars);
-                addRadarButton.setEnabled(true);
-            }
-
-            @Override
-            public void onStateChanged(String radarId, RadarReading reading, int count,
-                                       List<RadarReading> readings) {
-                renderRadarReading(radarId, reading, count, readings);
-            }
-
-            @Override
-            public void onSettingsReceived(RadarSettings settings) {
-                activeSettings = settings;
-                for (Map.Entry<String, RadarCardViews> entry : radarCards.entrySet()) {
-                    List<RadarReading> history = readingsByRadar.get(entry.getKey());
-                    if (history != null && !history.isEmpty()) {
-                        updateDetection(entry.getValue(), history.get(0));
-                    }
-                }
-                activeSettingsValue.setText(settings.toDisplayLabel());
-                activeSettingsValue.setTextColor(
-                        getResources().getColor(R.color.success, getTheme()));
-                coverageSeek.setProgress(settings.getRobotCoverage());
-                motorSweepSeek.setProgress(settings.getMotorSweepDegrees());
-                sensitivitySeek.setProgress(settings.getSensitivityCm() - 2);
-                linkMessage.setText("Backend settings loaded");
-                linkMessage.setTextColor(
-                        getResources().getColor(R.color.success, getTheme()));
-            }
-
-            @Override
-            public void onError(String message) {
-                linkMessage.setText(message);
-                linkMessage.setTextColor(
-                        getResources().getColor(R.color.warning, getTheme()));
-                if (!connected) {
-                    connectButton.setEnabled(true);
-                    connectionStatus.setText("CONNECTION ERROR");
-                    connectionStatus.setTextColor(
-                            getResources().getColor(R.color.warning, getTheme()));
-                }
-                addRadarButton.setEnabled(true);
-            }
-        });
-        renderRadars(java.util.Collections.emptyList());
-
-        connectButton.setOnClickListener(v -> {
+    private void bindActions() {
+        ui.connectButton.setOnClickListener(v -> {
             if (connected) {
-                viewModel.disconnect();
+                repository.disconnect();
             } else {
                 showConnectionPopup();
             }
         });
 
-        findViewById(R.id.adminAccess).setOnClickListener(v -> {
-            if (adminMode) {
-                showRoleMenu(v);
-            } else {
-                requestAdminAccess();
-            }
-        });
-        roleMenuButton.setOnClickListener(v -> showRoleMenu(v));
-        findViewById(R.id.drawerStart).setOnClickListener(v -> viewModel.startScanning());
-        findViewById(R.id.drawerStop).setOnClickListener(v -> viewModel.stopScanning());
-        findViewById(R.id.adminLogout).setOnClickListener(v -> setAdminMode(false));
-        android.widget.Spinner accuracy = findViewById(R.id.accuracyMode);
-        android.widget.ArrayAdapter<String> modes = new android.widget.ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_dropdown_item, new String[]{"Fast", "Normal", "Slow"});
-        accuracy.setAdapter(modes);
-        accuracy.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View row, int position, long id) {
-                repository.setPollInterval(250L << position);
-            }
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
-        });
-        addRadarButton.setOnClickListener(v -> {
+        ui.adminAccess.setOnClickListener(this::showRoleMenu);
+        ui.roleMenuButton.setOnClickListener(this::showRoleMenu);
+        ui.drawerStart.setOnClickListener(v -> setScanning(true));
+        ui.drawerStop.setOnClickListener(v -> setScanning(false));
+        ui.adminLogout.setOnClickListener(v -> setAdminMode(false));
+        ui.addRadarButton.setOnClickListener(v -> {
             if (adminMode && connected) {
-                addRadarButton.setEnabled(false);
-                viewModel.addRadar();
+                ui.addRadarButton.setEnabled(false);
+                repository.addRadar();
             } else if (!connected) {
-                showMessage("Connect to the backend before adding a radar.");
+                new AlertDialog.Builder(this).setMessage("Connect to the backend before adding a radar.")
+                        .setPositiveButton("OK", null).show();
             }
         });
-        sendSettingsButton.setOnClickListener(v -> {
+        ui.sendSettingsButton.setOnClickListener(v -> {
             if (!adminMode || !connected) {
                 return;
             }
             RadarSettings settings = new RadarSettings(
-                    coverageSeek.getProgress(),
-                    motorSweepSeek.getProgress(),
-                    sensitivitySeek.getProgress() + 2);
-            viewModel.sendSettings(settings);
-            linkMessage.setText("Saving settings…");
-            linkMessage.setTextColor(getResources().getColor(R.color.muted, getTheme()));
+                    ui.coverageSeek.getProgress(),
+                    ui.motorSweepSeek.getProgress(),
+                    ui.sensitivitySeek.getProgress() + 2);
+            repository.sendSettings(settings);
+            setLabel(ui.linkMessage, "Saving settings…", R.color.muted);
         });
 
-        coverageSeek.setOnSeekBarChangeListener(new ValueListener() {
-            @Override
-            public void onProgressChanged(android.widget.SeekBar seekBar, int progress,
-                                          boolean fromUser) {
-                coverageValue.setText(progress + "%");
-            }
-        });
-        motorSweepSeek.setOnSeekBarChangeListener(new ValueListener() {
-            @Override
-            public void onProgressChanged(android.widget.SeekBar seekBar, int progress,
-                                          boolean fromUser) {
-                motorSweepValue.setText(progress + "°");
-            }
-        });
-        sensitivitySeek.setOnSeekBarChangeListener(new ValueListener() {
-            @Override
-            public void onProgressChanged(android.widget.SeekBar seekBar, int progress,
-                                          boolean fromUser) {
-                sensitivityValue.setText((progress + 2) + " cm");
-            }
-        });
+        ui.scanButton.setOnClickListener(v -> setScanning(!scanning));
+    }
 
-        scanButton.setOnClickListener(v -> {
-            if (!connected) {
-                return;
+    private void bindSettings() {
+        ArrayAdapter<String> modes = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, new String[]{"Fast", "Normal", "Slow"});
+        long[] intervals = {250, 500, 1000};
+        ui.accuracyMode.setAdapter(modes);
+        ui.accuracyMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(AdapterView<?> parent, View row, int position, long id) {
+                repository.setPollInterval(intervals[position]);
             }
-            if (scanning) {
-                viewModel.stopScanning();
-            } else {
-                viewModel.startScanning();
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        bindSlider(ui.coverageSeek, ui.coverageValue, 0, "%");
+        bindSlider(ui.motorSweepSeek, ui.motorSweepValue, 0, "°");
+        bindSlider(ui.sensitivitySeek, ui.sensitivityValue, 2, " cm");
+    }
+
+    private void bindSlider(SeekBar slider, TextView label, int offset, String unit) {
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                label.setText((value + offset) + unit);
             }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {}
         });
     }
 
-    private void showRoleMenu(android.view.View anchor) {
-        if (adminMode) {
-            drawer.openDrawer(android.view.Gravity.RIGHT);
+    @Override
+    public void onSettingsReceived(RadarSettings settings) {
+        activeSettings = settings;
+        for (Map.Entry<String, RadarCardBinding> entry : radarCards.entrySet()) {
+            List<RadarReading> history = readingsByRadar.get(entry.getKey());
+            if (history != null) {
+                updateDetection(entry.getValue(), history.get(0));
+            }
+        }
+        setLabel(ui.activeSettingsValue, settings.toDisplayLabel(), R.color.success);
+        ui.coverageSeek.setProgress(settings.getRobotCoverage());
+        ui.motorSweepSeek.setProgress(settings.getMotorSweepDegrees());
+        ui.sensitivitySeek.setProgress(settings.getSensitivityCm() - 2);
+        setLabel(ui.linkMessage, "Backend settings loaded", R.color.success);
+    }
+
+    @Override
+    public void onError(String message) {
+        setLabel(ui.linkMessage, message, R.color.warning);
+        if (!connected) {
+            ui.connectButton.setEnabled(true);
+            setLabel(ui.connectionStatus, "CONNECTION ERROR", R.color.warning);
+        }
+        ui.addRadarButton.setEnabled(true);
+    }
+
+    @Override
+    public void onConnectionChanged(boolean connected) {
+        this.connected = connected;
+        scanning = false;
+        renderState();
+    }
+
+    private void setScanning(boolean enabled) {
+        if (!connected) {
             return;
         }
-        android.widget.PopupMenu menu = new android.widget.PopupMenu(this, anchor);
-        if (adminMode) {
-            menu.getMenu().add("Admin logout");
+        if (enabled) {
+            repository.startScanning();
         } else {
-            menu.getMenu().add("Admin login");
+            repository.stopScanning();
         }
+        scanning = enabled;
+        renderState();
+    }
+
+    private void showRoleMenu(View anchor) {
+        if (adminMode) {
+            ui.getRoot().openDrawer(Gravity.RIGHT);
+            return;
+        }
+        if (anchor == ui.adminAccess) {
+            requestAdminAccess();
+            return;
+        }
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(R.string.admin_login_title);
         menu.setOnMenuItemClickListener(item -> {
-            if (adminMode) {
-                setAdminMode(false);
-            } else {
-                requestAdminAccess();
-            }
+            requestAdminAccess();
             return true;
         });
         menu.show();
     }
 
     private void requestAdminAccess() {
-        Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialog_admin_login);
-        dialog.setCanceledOnTouchOutside(true);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setBackgroundDrawableResource(android.R.color.transparent);
+        new AdminLogin().dialog.show();
+    }
+
+    private class AdminLogin implements HttpRadarRepository.AuthenticationCallback {
+        private final DialogAdminLoginBinding form = DialogAdminLoginBinding.inflate(getLayoutInflater());
+        private final AlertDialog dialog = new AlertDialog.Builder(DashboardActivity.this)
+                .setView(form.getRoot()).create();
+        private final String backendUrl = savedUrl();
+
+        AdminLogin() {
+            form.adminLoginSubmit.setOnClickListener(view -> signIn());
+            form.adminLoginCancel.setOnClickListener(view -> dialog.dismiss());
         }
 
-        EditText usernameInput = dialog.findViewById(R.id.adminUsernameInput);
-        EditText passwordInput = dialog.findViewById(R.id.adminPasswordInput);
-        TextView errorMessage = dialog.findViewById(R.id.adminLoginError);
-        Button loginButton = dialog.findViewById(R.id.adminLoginSubmit);
-        Button cancelButton = dialog.findViewById(R.id.adminLoginCancel);
-        cancelButton.setOnClickListener(v -> dialog.dismiss());
-        loginButton.setOnClickListener(v -> {
-            String username = usernameInput.getText() == null
-                    ? "" : usernameInput.getText().toString().trim();
-            String password = passwordInput.getText() == null
-                    ? "" : passwordInput.getText().toString();
+        private void signIn() {
+            String username = form.adminUsernameInput.getText().toString().trim();
+            // Les espaces font partie du mot de passe.
+            String password = form.adminPasswordInput.getText().toString();
             if (username.isEmpty()) {
-                usernameInput.setError("Enter your username");
+                form.adminUsernameInput.setError(getString(R.string.admin_login_missing_username));
                 return;
             }
             if (password.isEmpty()) {
-                passwordInput.setError("Enter your password");
+                form.adminPasswordInput.setError(getString(R.string.admin_login_missing_password));
                 return;
             }
 
-            SharedPreferences preferences = getSharedPreferences(
-                    PREFERENCES_NAME, MODE_PRIVATE);
-            String backendUrl = preferences.getString(KEY_BACKEND_URL, DEFAULT_BACKEND_URL);
-            loginButton.setEnabled(false);
-            loginButton.setText("Signing in...");
-            errorMessage.setVisibility(android.view.View.GONE);
-            repository.authenticate(backendUrl, username, password,
-                    new HttpRadarRepository.AuthenticationCallback() {
-                        @Override
-                        public void onSuccess() {
-                            if (isFinishing() || !dialog.isShowing()) {
-                                return;
-                            }
-                            setAdminMode(true);
-                            dialog.dismiss();
-                            if (!connected) {
-                                connectToBackend(backendUrl);
-                            }
-                        }
+            form.adminLoginSubmit.setEnabled(false);
+            form.adminLoginSubmit.setText(R.string.admin_login_pending);
+            form.adminLoginError.setVisibility(View.GONE);
+            repository.authenticate(backendUrl, username, password, this);
+        }
 
-                        @Override
-                        public void onFailure(String message) {
-                            if (isFinishing() || !dialog.isShowing()) {
-                                return;
-                            }
-                            errorMessage.setText(message);
-                            errorMessage.setVisibility(android.view.View.VISIBLE);
-                            loginButton.setEnabled(true);
-                            loginButton.setText("Sign in");
-                        }
-                    });
-        });
-        dialog.setOnShowListener(ignored -> {
-            Window shownWindow = dialog.getWindow();
-            if (shownWindow != null) {
-                int screenWidth = getResources().getDisplayMetrics().widthPixels;
-                int dialogWidth = Math.min(screenWidth - dp(32), dp(420));
-                shownWindow.setLayout(dialogWidth, WindowManager.LayoutParams.WRAP_CONTENT);
+        private boolean isOpen() {
+            return dialog.isShowing() && !isFinishing() && !isDestroyed();
+        }
+
+        @Override
+        public void onSuccess() {
+            // Seul le serveur peut confirmer la connexion administrateur.
+            if (isOpen()) {
+                setAdminMode(true);
+                dialog.dismiss();
+                if (!connected) {
+                    connectToBackend(backendUrl);
+                }
             }
-        });
-        dialog.show();
+        }
+
+        @Override
+        public void onFailure(String message) {
+            if (isOpen()) {
+                form.adminLoginError.setText(message);
+                form.adminLoginError.setVisibility(View.VISIBLE);
+                form.adminLoginSubmit.setText(R.string.admin_login_sign_in);
+                form.adminLoginSubmit.setEnabled(true);
+            }
+        }
     }
 
     private void setAdminMode(boolean enabled) {
         adminMode = enabled;
-        ((Button) findViewById(R.id.adminAccess)).setText(enabled ? "Admin • signed in" : "Admin");
-        sendSettingsButton.setEnabled(enabled && connected);
-        drawer.setDrawerLockMode(enabled ? androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_UNLOCKED
-                : androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
-        addRadarButton.setVisibility(enabled ? android.view.View.VISIBLE : android.view.View.GONE);
+        ui.adminAccess.setText(enabled ? "Admin • signed in" : "Admin");
+        ui.sendSettingsButton.setEnabled(enabled && connected);
+        ui.getRoot().setDrawerLockMode(enabled ? DrawerLayout.LOCK_MODE_UNLOCKED
+                : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        ui.addRadarButton.setVisibility(enabled ? View.VISIBLE : View.GONE);
     }
 
-    private void showMessage(String message) {
-        new AlertDialog.Builder(this)
-                .setMessage(message)
-                .setPositiveButton("OK", null)
-                .show();
+    private void setLabel(TextView label, String message, int color) {
+        label.setText(message);
+        label.setTextColor(getColor(color));
+    }
+
+    private String savedUrl() {
+        return preferences.getString(KEY_BACKEND_URL, DEFAULT_BACKEND_URL);
     }
 
     private void showConnectionPopup() {
-        SharedPreferences preferences = getSharedPreferences(
-                PREFERENCES_NAME, Context.MODE_PRIVATE);
-        EditText urlInput = new EditText(this);
-        urlInput.setSingleLine(true);
-        urlInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        urlInput.setHint("http://192.168.1.10:8080");
-        urlInput.setText(preferences.getString(KEY_BACKEND_URL, DEFAULT_BACKEND_URL));
-        int horizontalPadding = (int) (20 * getResources().getDisplayMetrics().density);
-        urlInput.setPadding(horizontalPadding, 0, horizontalPadding, 0);
-
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(horizontalPadding, 0, horizontalPadding, 0);
-        TextView description = new TextView(this);
-        description.setText("Enter your Java backend address");
-        description.setTextColor(getResources().getColor(R.color.muted, getTheme()));
-        content.addView(description);
-        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        inputParams.topMargin = (int) (8 * getResources().getDisplayMetrics().density);
-        content.addView(urlInput, inputParams);
-
+        DialogBackendBinding form = DialogBackendBinding.inflate(getLayoutInflater());
+        EditText urlInput = form.serverUrl;
+        urlInput.setHint(DEFAULT_BACKEND_URL);
+        urlInput.setText(savedUrl());
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Connect backend")
-                .setView(content)
+                .setView(form.getRoot())
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Connect", null)
-                .create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
-                    String baseUrl = urlInput.getText().toString().trim();
-                    Uri uri = Uri.parse(baseUrl);
-                    String scheme = uri.getScheme();
-                    if (baseUrl.isEmpty() || uri.getHost() == null
-                            || !("http".equalsIgnoreCase(scheme)
-                            || "https".equalsIgnoreCase(scheme))) {
-                        urlInput.setError("Enter a valid http:// or https:// URL");
-                        return;
-                    }
-                    preferences.edit().putString(KEY_BACKEND_URL, baseUrl).apply();
-                    dialog.dismiss();
-                    connectToBackend(baseUrl);
-                }));
-        dialog.show();
+                .show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            String url = urlInput.getText().toString().trim();
+            Uri uri = Uri.parse(url);
+            String scheme = uri.getScheme();
+            if (uri.getHost() == null || !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
+                urlInput.setError("Enter a valid http:// or https:// URL");
+                return;
+            }
+            preferences.edit().putString(KEY_BACKEND_URL, url).apply();
+            dialog.dismiss();
+            connectToBackend(url);
+        });
     }
 
     private void connectToBackend(String baseUrl) {
         activeSettings = null;
         readingsByRadar.clear();
         renderReadings();
-        renderRadars(java.util.Collections.emptyList());
-        connectionStatus.setText("CONNECTING");
-        connectionStatus.setTextColor(
-                getResources().getColor(R.color.accent, getTheme()));
-        linkMessage.setText("Connecting to " + baseUrl);
-        linkMessage.setTextColor(getResources().getColor(R.color.muted, getTheme()));
-        connectButton.setEnabled(false);
-        viewModel.connect(baseUrl);
+        renderRadars(Collections.emptyList());
+        setLabel(ui.connectionStatus, "CONNECTING", R.color.accent);
+        setLabel(ui.linkMessage, "Connecting to " + baseUrl, R.color.muted);
+        ui.connectButton.setEnabled(false);
+        repository.connect(baseUrl);
     }
 
-    private void renderState(boolean isConnected, boolean isScanning) {
-        connected = isConnected;
-        scanning = isScanning;
-
-        connectionStatus.setText(isConnected ? "CONNECTED" : "DISCONNECTED");
-        connectionStatus.setTextColor(isConnected
-                ? getResources().getColor(R.color.success, getTheme())
-                : getResources().getColor(R.color.warning, getTheme()));
-        scanStatus.setText(isScanning ? "SCANNING" : "STANDBY");
-        scanStatus.setTextColor(isScanning
-                ? getResources().getColor(R.color.success, getTheme())
-                : getResources().getColor(R.color.muted, getTheme()));
-        connectButton.setText(isConnected ? "Disconnect" : "Connect");
-        connectButton.setEnabled(true);
-        scanButton.setText(isScanning ? "Stop scan" : "Start scan");
-        scanButton.setEnabled(isConnected);
-        findViewById(R.id.drawerStart).setEnabled(isConnected && !isScanning);
-        findViewById(R.id.drawerStop).setEnabled(isConnected && isScanning);
-        sendSettingsButton.setEnabled(isConnected && adminMode);
-        addRadarButton.setEnabled(isConnected);
-        for (RadarCardViews card : radarCards.values()) {
-            card.radarView.setSweepEnabled(isScanning);
+    private void renderState() {
+        setLabel(ui.connectionStatus, connected ? "CONNECTED" : "DISCONNECTED",
+                connected ? R.color.success : R.color.warning);
+        setLabel(ui.scanStatus, scanning ? "SCANNING" : "STANDBY",
+                scanning ? R.color.success : R.color.muted);
+        ui.connectButton.setText(connected ? "Disconnect" : "Connect");
+        ui.connectButton.setEnabled(true);
+        ui.scanButton.setText(scanning ? "Stop scan" : "Start scan");
+        ui.scanButton.setEnabled(connected);
+        ui.drawerStart.setEnabled(connected && !scanning);
+        ui.drawerStop.setEnabled(connected && scanning);
+        ui.sendSettingsButton.setEnabled(connected && adminMode);
+        ui.addRadarButton.setEnabled(connected);
+        for (RadarCardBinding card : radarCards.values()) {
+            card.radarView.setSweepEnabled(scanning);
         }
 
-        if (isConnected) {
-            linkMessage.setText("Connected to Java backend");
-            linkMessage.setTextColor(getResources().getColor(R.color.success, getTheme()));
+        if (connected) {
+            setLabel(ui.linkMessage, "Connected to Java backend", R.color.success);
         } else {
-            linkMessage.setText(adminMode
+            setLabel(ui.linkMessage, adminMode
                     ? "Ready to connect to your Java backend"
-                    : "Admin access is required to connect the backend");
-            linkMessage.setTextColor(getResources().getColor(R.color.muted, getTheme()));
+                    : "Admin access is required to connect the backend", R.color.muted);
         }
+    }
+
+    @Override
+    public void onRadarsChanged(List<RadarDevice> radars) {
+        renderRadars(radars);
+        ui.addRadarButton.setEnabled(true);
     }
 
     private void renderRadars(List<RadarDevice> radars) {
-        radarCardsContainer.removeAllViews();
+        ui.radarCardsContainer.removeAllViews();
         radarCards.clear();
-        radarNames.clear();
-        for (RadarDevice radar : radars) {
-            radarNames.put(radar.getId(), radar.getName());
-            RadarCardViews card = createRadarCard(radar);
-            radarCards.put(radar.getId(), card);
-            radarCardsContainer.addView(card.container);
-        }
         if (radars.isEmpty()) {
-            RadarDevice defaultRadar = new RadarDevice("default-radar", "Radar");
-            radarNames.put(defaultRadar.getId(), defaultRadar.getName());
-            RadarCardViews card = createRadarCard(defaultRadar);
-            radarCards.put(defaultRadar.getId(), card);
-            radarCardsContainer.addView(card.container);
+            radars = Collections.singletonList(new RadarDevice("default-radar", "Radar"));
+        }
+        for (RadarDevice radar : radars) {
+            RadarCardBinding card = RadarCardBinding.inflate(getLayoutInflater(), ui.radarCardsContainer, false);
+            card.title.setText(radar.name);
+            setMetric(card.distance, "DISTANCE", "-- cm");
+            setMetric(card.angle, "ANGLE", "-- deg");
+            setMetric(card.detection, "DETECTED", "—");
+            radarCards.put(radar.id, card);
+            ui.radarCardsContainer.addView(card.getRoot());
         }
     }
 
-    private RadarCardViews createRadarCard(RadarDevice radar) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(12), dp(10), dp(12), dp(12));
-        card.setBackgroundResource(R.drawable.card_bg);
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardParams.bottomMargin = dp(10);
-        card.setLayoutParams(cardParams);
-
-        TextView title = new TextView(this);
-        title.setText(radar.getName());
-        title.setTextColor(getResources().getColor(R.color.accent, getTheme()));
-        title.setTextSize(11);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setLetterSpacing(0.08f);
-        title.setPadding(dp(2), dp(2), dp(2), dp(6));
-        card.addView(title);
-
-        RadarView radarView = new RadarView(this, null);
-        card.addView(radarView, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(250)));
-
-        LinearLayout values = new LinearLayout(this);
-        values.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams valuesParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        valuesParams.topMargin = dp(8);
-        TextView distance = createMetric(values, "DISTANCE", "-- cm");
-        TextView angle = createMetric(values, "ANGLE", "-- deg");
-        TextView detection = createMetric(values, "DETECTED", "—");
-        card.addView(values, valuesParams);
-        return new RadarCardViews(card, radarView, distance, angle, detection);
+    private void setMetric(RadarMetricBinding metric, String caption, String value) {
+        metric.caption.setText(caption);
+        metric.value.setText(value);
     }
 
-    private TextView createMetric(LinearLayout parent, String label, String initialValue) {
-        LinearLayout metric = new LinearLayout(this);
-        metric.setOrientation(LinearLayout.VERTICAL);
-        metric.setPadding(dp(10), dp(9), dp(6), dp(9));
-        LinearLayout.LayoutParams metricParams = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        metricParams.setMarginEnd(dp(6));
-        parent.addView(metric, metricParams);
-        metric.setBackgroundResource(R.drawable.card_bg);
-
-        TextView caption = new TextView(this);
-        caption.setText(label);
-        caption.setTextColor(getResources().getColor(R.color.muted, getTheme()));
-        caption.setTextSize(9);
-        metric.addView(caption);
-
-        TextView value = new TextView(this);
-        value.setText(initialValue);
-        value.setTextColor(getResources().getColor(R.color.accent, getTheme()));
-        value.setTextSize(15);
-        value.setTypeface(null, android.graphics.Typeface.BOLD);
-        metric.addView(value);
-        return value;
-    }
-
-    private void renderRadarReading(String radarId, RadarReading reading, int count,
-                                    List<RadarReading> readings) {
-        RadarCardViews card = radarCards.get(radarId);
+    @Override
+    public void onReading(String radarId, RadarReading reading) {
+        RadarCardBinding card = radarCards.get(radarId);
         if (card == null) {
             return;
         }
-        card.distanceValue.setText(reading.getDistanceLabel());
-        card.angleValue.setText(reading.getAngleLabel());
+        card.distance.value.setText(reading.getDistanceLabel());
+        card.angle.value.setText(reading.getAngleLabel());
         updateDetection(card, reading);
-        card.radarView.setReading(reading.getDistanceCm(), reading.getAngleDegrees(), scanning);
-        readingsByRadar.put(radarId, readings);
+        card.radarView.setReading(reading, scanning);
+        List<RadarReading> history = readingsByRadar.get(radarId);
+        if (history == null) {
+            history = new ArrayList<>();
+            readingsByRadar.put(radarId, history);
+        }
+        history.add(0, reading);
+        if (history.size() > HISTORY_LIMIT) {
+            history.remove(HISTORY_LIMIT);
+        }
         renderReadings();
     }
 
-    private void updateDetection(RadarCardViews card, RadarReading reading) {
-        card.detectionValue.setText(activeSettings == null ? "—"
-                : reading.getDistanceCm() <= activeSettings.getSensitivityCm() ? "Yes" : "No");
+    private void updateDetection(RadarCardBinding card, RadarReading reading) {
+        String detected = "—";
+        if (activeSettings != null) {
+            detected = reading.getDistanceCm() <= activeSettings.getSensitivityCm() ? "Yes" : "No";
+        }
+        card.detection.value.setText(detected);
     }
 
     private void renderReadings() {
-        readingsContainer.removeAllViews();
+        ui.readingsContainer.removeAllViews();
+        if (readingsByRadar.isEmpty()) {
+            ui.readingsContainer.addView(ui.emptyReadings);
+            return;
+        }
         SimpleDateFormat format = new SimpleDateFormat("HH:mm:ss", Locale.US);
         for (Map.Entry<String, List<RadarReading>> entry : readingsByRadar.entrySet()) {
-            String radarName = radarNames.containsKey(entry.getKey())
-                    ? radarNames.get(entry.getKey()) : entry.getKey();
+            RadarCardBinding card = radarCards.get(entry.getKey());
+            CharSequence radarName = card == null ? entry.getKey() : card.title.getText();
             for (RadarReading reading : entry.getValue()) {
                 TextView row = new TextView(this);
-                row.setText(String.format(Locale.US, "%s  ·  %s  ·  %s  ·  %s",
-                        radarName,
-                        format.format(new Date(reading.getTimestampMillis())),
-                        reading.getDistanceLabel(),
-                        reading.getAngleLabel()));
-                row.setTextColor(getResources().getColor(R.color.text_primary, getTheme()));
+                String time = format.format(new Date(reading.getTimestampMillis()));
+                row.setText(radarName + "  ·  " + time + "  ·  " + reading.getDistanceLabel()
+                        + "  ·  " + reading.getAngleLabel());
+                row.setTextColor(getColor(R.color.text_primary));
                 row.setTextSize(12);
                 row.setPadding(0, 8, 0, 8);
-                readingsContainer.addView(row);
+                ui.readingsContainer.addView(row);
             }
-        }
-        if (readingsContainer.getChildCount() == 0) {
-            TextView emptyState = new TextView(this);
-            emptyState.setText("No readings yet");
-            emptyState.setTextColor(getResources().getColor(R.color.muted, getTheme()));
-            emptyState.setTextSize(13);
-            emptyState.setPadding(0, dp(8), 0, dp(8));
-            readingsContainer.addView(emptyState);
         }
     }
 
@@ -561,40 +422,9 @@ public class DashboardActivity extends AppCompatActivity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private static class RadarCardViews {
-        final LinearLayout container;
-        final RadarView radarView;
-        final TextView distanceValue;
-        final TextView angleValue;
-        final TextView detectionValue;
-
-        RadarCardViews(LinearLayout container, RadarView radarView, TextView distanceValue,
-                       TextView angleValue, TextView detectionValue) {
-            this.container = container;
-            this.radarView = radarView;
-            this.distanceValue = distanceValue;
-            this.angleValue = angleValue;
-            this.detectionValue = detectionValue;
-        }
-    }
-
-    private abstract static class ValueListener
-            implements android.widget.SeekBar.OnSeekBarChangeListener {
-        @Override
-        public void onStartTrackingTouch(android.widget.SeekBar seekBar) {
-        }
-
-        @Override
-        public void onStopTrackingTouch(android.widget.SeekBar seekBar) {
-        }
-    }
-
     @Override
     protected void onDestroy() {
-        if (viewModel != null) {
-            viewModel.stopScanning();
-            viewModel.release();
-        }
+        repository.release();
         super.onDestroy();
     }
 }
