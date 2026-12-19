@@ -2,14 +2,14 @@
 
 #include <stdint.h>
 
-const float min_distance = 0.02f;//Radar's min distance in m
-const float max_distance = 4.00f;//Radar's max distance in m
+constexpr uint32_t min_distance = 20;//Radar's min distance in mm
+constexpr uint32_t max_distance = 4000;//Radar's max distance in mm
 
-const float defaultEchoTimeout = 0.038;//Default time echo goes back to 0 in case nothing is around it (in s)
-const float SpeedOfSound = 343;//speed of sound in m/s
+constexpr uint32_t FAULTY_HARDWARE_TIMEOUT = 3000;//3ms Default time echo goes back to 0 in case nothing is around it (in micros)
+constexpr uint32_t SPEED_OF_SOUND = 343;//speed of sound in m/s
 
-const float defaultSafetyTimeOut = 0.003;
-const float defaultTime = 0.0002;
+constexpr uint32_t defaultSafetyTimeOut = 3000;//micros
+constexpr uint32_t defaultTime = 2000;//micros
 
-const uint8_t PreTriggerLowSafetyDuration = 2;//in Microseconds
-const uint8_t TiggerDuration = 10;//in microsecs
+constexpr uint32_t PreTriggerLowSafetyDuration = 20;//in micros
+constexpr uint32_t TiggerDuration = 10;//in micros

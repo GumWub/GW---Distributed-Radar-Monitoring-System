@@ -16,8 +16,7 @@ private:
     uint8_t m_echo = 13;
 
     //attributes
-    float m_time;
-    float m_timeout;
+    uint32_t m_timeout;
 
     //Helpers
     
@@ -27,14 +26,13 @@ private:
     void TriggerScan();
     bool IsHardwareFaulty();
     bool HasScanFailed();
-    float ProcessScan();
+    uint32_t ProcessScan();
 
 public:
 
-    void Init(uint8_t &coverage, uint8_t &timeout);
+    void Init(uint8_t &coverage);
     void SetCoverage(uint8_t &coverage);
-    void SetTimeOut(uint8_t &timeout);
-    float Scan();
+    uint32_t Scan();
 
     //constructor
     Radar();

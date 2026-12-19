@@ -16,7 +16,6 @@ private:
     Motor m_motor;
 
     uint8_t coverage = 50;
-    uint8_t timeout = 3;
 
 
     //These 2 methods handle the physical communication between the arduino and the esp

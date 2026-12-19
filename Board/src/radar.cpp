@@ -4,7 +4,6 @@
 
     //constructor
     Radar::Radar():
-    m_time(defaultTime),//time in s
     m_timeout(defaultSafetyTimeOut)//3ms timeout default
     {
     }
@@ -12,10 +11,9 @@
     void Radar::CoverageToTime(uint8_t &coverage)
     {
         Clamp100(coverage);
-        float distance = ((coverage*(max_distance-min_distance))/100) + min_distance;
-        m_time = (distance*2)/SpeedOfSound;
+        uint32_t distance = static_cast<uint32_t>((coverage*(max_distance-min_distance))/100) + min_distance;//in mm
+        m_timeout = distance*2000 /SPEED_OF_SOUND ;/*to micros*/
     }
-
 
     //Evil Branchless Clamp hack
     void Radar::Clamp100(uint8_t &value)
@@ -24,22 +22,13 @@
         value = value*(cmp) + 100*(1-(cmp));
     }
 
-    void Radar::Init(uint8_t &coverage, uint8_t &timeout)
+    void Radar::Init(uint8_t &coverage)
     {
         pinMode(m_trig, OUTPUT);
         pinMode(m_echo, INPUT);
 
         digitalWrite(m_trig, LOW);
         SetCoverage(coverage);
-        SetTimeOut(timeout);
-    }
-
-    void Radar::SetTimeOut(uint8_t &timeout)
-    {
-        if(timeout == 0 || timeout > 60)
-            return;
-
-        m_timeout = timeout;
     }
 
     void Radar::TriggerScan()
@@ -56,49 +45,57 @@
 
     bool Radar::IsHardwareFaulty()
     {
+        //if echo stays high for a long time after a previous scan, we will assert that the hardware is faulty
         unsigned long start = micros();
         
-        while ((digitalRead(m_echo) == HIGH) && (micros()-start) < defaultEchoTimeout*1e6){}
+        //blocking behaviour intended
+        while ((digitalRead(m_echo) == HIGH) && (micros()-start) <= FAULTY_HARDWARE_TIMEOUT){}
 
         return (digitalRead(m_echo) == HIGH);
     }
 
     bool Radar::HasScanFailed()
     {
+        //if echo never goes high ==> asser that the hardware is faulty/scan failure
+
         unsigned long start = micros();
 
-        while ((digitalRead(m_echo) == LOW) && (micros() - start) < m_timeout*1e6){}
+        //blocking behaviour intended
+        while ((digitalRead(m_echo) == LOW) && ((micros() - start) <= FAULTY_HARDWARE_TIMEOUT) );
 
         return (digitalRead(m_echo) == LOW);
     }
 
-    float Radar::ProcessScan()
+    uint32_t Radar::ProcessScan()
     {
         unsigned long start = micros();
 
-        while(digitalRead(m_echo) == 1)
-        {
-            if((micros() - start)>m_time*1e6)
-                return -1;
-        }
+        //blocking behaviour intended
+        while(digitalRead(m_echo) == HIGH && (micros() - start) <= m_timeout);
 
-        return ((((micros() - start)*1e6)/2) * SpeedOfSound);
+        unsigned long end = micros();
+
+        if(digitalRead(m_echo) == HIGH)
+            return 0;//0 -> 20 can be used for errors because the min distance measurable is 20
+
+        uint32_t scan_result = static_cast<uint32_t>(static_cast<uint64_t>(end - start) * SPEED_OF_SOUND / 2000);
+        return scan_result;
     }
 
-    float Radar::Scan(){
+    uint32_t Radar::Scan(){
         
         if(IsHardwareFaulty())
-            return -3;
+            return 2;
 
         TriggerScan();
 
         if(HasScanFailed())
-            return -2;
+            return 1;
 
+        
         return ProcessScan();
     }
 
-    void Radar::SetCoverage(uint8_t &coverage){  
-        Clamp100(coverage);
+    void Radar::SetCoverage(uint8_t &coverage){
         CoverageToTime(coverage);
     }

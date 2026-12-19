@@ -1,4 +1,3 @@
-#include <Arduino.h>
 #include "board.h"
 
 Board arduino = Board();

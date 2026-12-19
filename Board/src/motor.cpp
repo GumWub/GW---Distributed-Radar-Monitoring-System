@@ -1,68 +1,96 @@
    #include "motor.h"
 
     //Constructor;
-    Motor::Motor(ScanMode mode):
-    m_mode(mode),
-    m_current_step(0),
-    m_steps_index(nullptr),
-    m_steps(nullptr)
+    Motor::Motor():
+    m_mode(ScanMode::fast),
+    m_index{1, false},
+    m_no_of_scans(no_of_fast_mode_scans),
+    m_sweep_angle(static_cast<int16_t>((steps_per_rev*fast_mode_sweep_angle)/360)),
+    motor(steps_per_rev, m_in1, m_in3, m_in2, m_in4)
     {
     }
 
-    void Motor::Init()
+    void Motor::Init(ScanMode mode)
     {
         pinMode(m_in1, OUTPUT);
         pinMode(m_in2, OUTPUT);
         pinMode(m_in3, OUTPUT);
         pinMode(m_in4, OUTPUT);
 
-        InitScanMode();
-        ResetPosition();
+        motor.setSpeed(rpm);
+        SetScanMode(mode);
+        ReleaseMotor();
+        //Serial.println("--Init Seq complete--");
+        SetNextIndex();
     }
 
     void Motor::ResetPosition()
     {
-        Rotate();//In case our motor isn't powered on yet
-
-        //Keep Rotating until we reach our desired position(Cool Transition animation if our Radar's position wasn't in the correct position)
-        while (m_current_step != 0)
-            NextStep();
-        
+        while(m_index.step_index != 1) Rotate();
     }
 
-    void Motor::InitScanMode(){
-        //Lightning Fast Switch Case
-        switch (m_mode)
+    void Motor::ReleaseMotor(){
+      digitalWrite(m_in1, LOW);
+      digitalWrite(m_in2, LOW);
+      digitalWrite(m_in3, LOW);
+      digitalWrite(m_in4, LOW);
+    }
+
+    void Motor::SetNextIndex()
+    {
+        if(m_index.step_index == m_no_of_scans || m_index.step_index == 1)
         {
-        case (ScanMode::accurate):
-            m_steps = &accurate_mode_steps[0];
-            m_steps_index = &accurate_mode_steps_index[0];
-            return;
-        
-        default:
-            m_steps = &fast_mode_steps[0];
-            m_steps_index = &fast_mode_steps_index[0];
+          //Serial.print("Limit Reached : ");
+          //Serial.print(m_index.isAscending);
+            m_index.isAscending = !m_index.isAscending;
+          //Serial.print(" ,New Sign : ");
+          //Serial.println(m_index.isAscending);
+        }
+
+
+        if(m_index.isAscending){
+            m_index.step_index++;
             return;
         }
+
+        m_index.step_index--;
+        return;
+    }
+
+    int16_t Motor::GetNoOfSteps(){
+
+        int16_t scalar = 1;
+        if(!m_index.isAscending) {scalar = -1;}
+        int16_t steps = (m_sweep_angle) * (scalar);
+
+        /*Serial.print("Steps : ");
+        Serial.print(steps);
+        Serial.print("  ,Index : ");
+        Serial.println(m_index.step_index);
+*/
+        SetNextIndex();
+
+        return steps;
     }
 
     void Motor::Rotate()
     {
-        digitalWrite(m_in1, BitMaskCheck(1));
-        digitalWrite(m_in2, BitMaskCheck(2));
-        digitalWrite(m_in3, BitMaskCheck(3));
-        digitalWrite(m_in4, BitMaskCheck(4));
+
+        motor.step(GetNoOfSteps());
+
+        //give the motor some time to get to its position before releasing it
+        delay(100);
+
+        ReleaseMotor();
     }
 
-    void Motor::SetScanMode(ScanMode mode)
+        void Motor::SetScanMode(ScanMode mode)
     {
         //Avoid Unnecessary Operations
         if(m_mode == mode)
             return;
 
-        //Reset Position
-        while(m_current_step != 0)
-            NextStep();
+        ResetPosition();
         
         //Set new Scan Mode
         m_mode = mode;
@@ -72,24 +100,12 @@
         switch (m_mode)
         {
         case (ScanMode::accurate):
-            m_steps = &accurate_mode_steps[0];
-            m_steps_index = &accurate_mode_steps_index[0];
+            m_no_of_scans = no_of_accurate_mode_scans;
+            m_sweep_angle = static_cast<int16_t>((steps_per_rev*accurate_mode_sweep_angle)/360);
             return;
         
         default:
-            m_steps = &fast_mode_steps[0];
-            m_steps_index = &fast_mode_steps_index[0];
-            return;
-        }
-        
-    }
-
-    
-    void Motor::NextStep(){
-        m_current_step = m_steps_index[m_current_step].next_index;
-        Rotate();
-    }
-
-    uint8_t Motor::BitMaskCheck(uint8_t pin_number){
-        return (((m_steps[m_steps_index[m_current_step].steps_index]) >> (pin_number-1)) & 1);
+            m_no_of_scans = no_of_fast_mode_scans;
+            m_sweep_angle = static_cast<int16_t>((steps_per_rev*fast_mode_sweep_angle)/360);
+        }        
     }

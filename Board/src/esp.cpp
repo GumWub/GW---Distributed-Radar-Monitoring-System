@@ -2,7 +2,7 @@
     
     void ESP::Init()
     {
-        Serial.begin(57600);
+        Serial.begin(9600);
     }
     void ESP::ReceiveData(){}
     void ESP::SendData(){}
