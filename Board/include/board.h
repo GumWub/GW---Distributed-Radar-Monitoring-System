@@ -15,7 +15,8 @@ private:
     Radar m_radar;
     Motor m_motor;
 
-    uint8_t coverage = 50;
+    uint8_t m_coverage = 100;
+    uint8_t m_scans_per_sweep = 10;
 
 
     //These 2 methods handle the physical communication between the arduino and the esp

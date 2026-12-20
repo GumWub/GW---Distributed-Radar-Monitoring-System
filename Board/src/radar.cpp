@@ -4,9 +4,18 @@
 
     //constructor
     Radar::Radar():
-    m_timeout(defaultSafetyTimeOut)//3ms timeout default
+    m_timeout(DEFAULT_SCAN_TIMEOUT)//3ms timeout default
     {
     }
+
+
+
+
+
+
+
+
+
 
     void Radar::CoverageToTime(uint8_t &coverage)
     {
@@ -15,12 +24,30 @@
         m_timeout = distance*2000 /SPEED_OF_SOUND ;/*to micros*/
     }
 
+
+
+
+
+
+
+
+
+
     //Evil Branchless Clamp hack
     void Radar::Clamp100(uint8_t &value)
     {
         uint8_t cmp = (value<100);
         value = value*(cmp) + 100*(1-(cmp));
     }
+
+
+
+
+
+
+
+
+
 
     void Radar::Init(uint8_t &coverage)
     {
@@ -30,6 +57,15 @@
         digitalWrite(m_trig, LOW);
         SetCoverage(coverage);
     }
+
+
+
+
+
+
+
+
+
 
     void Radar::TriggerScan()
     {
@@ -43,16 +79,34 @@
         digitalWrite(m_trig, LOW);
     }
 
+
+
+
+
+
+
+
+
+
     bool Radar::IsHardwareFaulty()
     {
         //if echo stays high for a long time after a previous scan, we will assert that the hardware is faulty
         unsigned long start = micros();
         
-        //blocking behaviour intended
-        while ((digitalRead(m_echo) == HIGH) && (micros()-start) <= FAULTY_HARDWARE_TIMEOUT){}
+        //blocking behaviour intended -- waits until the built in timout pulls echo to low, if it goes beyond this limit, the hardware is actually faulty
+        while ((digitalRead(m_echo) == HIGH) && ((micros()-start) <= FAULTY_HARDWARE_TIMEOUT) );
 
         return (digitalRead(m_echo) == HIGH);
     }
+
+
+
+
+
+
+
+
+
 
     bool Radar::HasScanFailed()
     {
@@ -66,12 +120,22 @@
         return (digitalRead(m_echo) == LOW);
     }
 
+
+
+
+
+
+
+
+
+
+
     uint32_t Radar::ProcessScan()
     {
         unsigned long start = micros();
 
         //blocking behaviour intended
-        while(digitalRead(m_echo) == HIGH && (micros() - start) <= m_timeout);
+        while(digitalRead(m_echo) == HIGH && ((micros() - start) <= (m_timeout + 10)) );
 
         unsigned long end = micros();
 
@@ -82,19 +146,95 @@
         return scan_result;
     }
 
-    uint32_t Radar::Scan(){
-        
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    uint32_t Radar::HandleScanRoutine(){
         if(IsHardwareFaulty())
-            return 2;
+            return 1;//Faulty Hardware
 
         TriggerScan();
 
         if(HasScanFailed())
-            return 1;
+            return 1;//Faulty Hardware
 
         
         return ProcessScan();
     }
+
+
+
+
+
+
+
+
+
+
+    uint32_t Radar::Scan(){
+
+        uint8_t zeroes = 0;
+        uint8_t measurements = 0;
+        uint8_t error_codes = 0;
+        uint32_t average = 0;
+
+        Serial.println("--- Testing results ---");
+
+        for(int i=0; i<m_precision; i++){
+
+            uint32_t scan_res = HandleScanRoutine();
+
+            Serial.print("Testing result:");
+            Serial.println(scan_res);
+
+            switch (scan_res)
+            {
+            case 0:
+                zeroes ++;
+                break;
+
+            case 1:
+                error_codes ++;
+                break;
+
+            case 2:
+                error_codes ++;
+                break;
+            
+            default:
+                measurements ++;
+                average += scan_res;
+                break;
+            }
+        }
+        Serial.println("--- End Tests ---");
+
+        //Decision tree ==> if all of them are equal, error codes will lead
+        if(error_codes >= zeroes && error_codes >= measurements)
+            return 1;
+
+        //zeroes has less importance than error codes but more important than measurements
+        if(zeroes > error_codes && zeroes >= measurements)
+            return 0;
+
+        //only take measurements if it's the most dominant
+        return average/measurements;
+    }
+
+
+
+
+
+
+
+
+
 
     void Radar::SetCoverage(uint8_t &coverage){
         CoverageToTime(coverage);
