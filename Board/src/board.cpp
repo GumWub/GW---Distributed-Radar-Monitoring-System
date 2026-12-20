@@ -29,7 +29,7 @@
     void Board::Init()
     {
         m_esp.Init();
-        m_radar.Init(m_coverage);
+        m_radar.Init(m_coverage, m_precision);
         m_motor.Init(m_scans_per_sweep);
     }
 

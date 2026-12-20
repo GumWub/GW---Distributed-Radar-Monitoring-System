@@ -15,7 +15,9 @@ private:
     Radar m_radar;
     Motor m_motor;
 
-    uint8_t m_coverage = 100;
+    uint8_t m_coverage = 100;//how much distance does the radar cover
+    uint8_t m_precision = 4;//number of passes before sending the final scan
+    
     uint8_t m_scans_per_sweep = 10;
 
 

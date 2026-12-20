@@ -4,7 +4,8 @@
 
     //constructor
     Radar::Radar():
-    m_timeout(DEFAULT_SCAN_TIMEOUT)//3ms timeout default
+    m_timeout(DEFAULT_SCAN_TIMEOUT),//3ms timeout default
+    m_precision(4)
     {
     }
 
@@ -49,7 +50,7 @@
 
 
 
-    void Radar::Init(uint8_t &coverage)
+    void Radar::Init(uint8_t &coverage, uint8_t& precision)
     {
         pinMode(m_trig, OUTPUT);
         pinMode(m_echo, INPUT);

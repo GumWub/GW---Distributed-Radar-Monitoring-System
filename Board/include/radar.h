@@ -14,10 +14,8 @@ private:
     const uint8_t m_trig = 12;
     const uint8_t m_echo = 13;
 
-    //attributes
-    uint32_t m_timeout;
-    uint8_t m_precision = 3;
 
+    //constants
     const uint32_t min_distance = 20;//Radar's min distance in mm
     const uint32_t max_distance = 4000;//Radar's max distance in mm
 
@@ -29,6 +27,14 @@ private:
 
     const uint32_t PreTriggerLowSafetyDuration = 20;//in micros
     const uint32_t TiggerDuration = 10;//in micros
+
+
+
+
+    //attributes
+    uint32_t m_timeout;
+    uint8_t m_precision;
+
 
     //Helpers
     
@@ -43,8 +49,10 @@ private:
 
 public:
 
-    void Init(uint8_t &coverage);
-    void SetCoverage(uint8_t &coverage);
+    void Init(uint8_t &coverage, uint8_t& precision);
+
+    void SetCoverage(uint8_t& coverage);
+    void SetPrecision(uint8_t& precision);
     uint32_t Scan();
 
     //constructor
