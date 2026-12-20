@@ -20,7 +20,7 @@
     void Radar::CoverageToTime(uint8_t &coverage)
     {
         Clamp100(coverage);
-        uint32_t distance = static_cast<uint32_t>((coverage*(max_distance-min_distance))/100) + min_distance;//in mm
+        uint32_t distance = ((static_cast<uint32_t>(coverage)*(max_distance - min_distance))/100) + min_distance;//in mm
         m_timeout = distance*2000 /SPEED_OF_SOUND ;/*to micros*/
     }
 
