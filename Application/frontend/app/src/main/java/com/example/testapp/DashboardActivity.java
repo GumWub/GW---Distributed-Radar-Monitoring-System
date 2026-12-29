@@ -42,9 +42,10 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
     private boolean connected;
     private boolean scanning;
     private boolean adminMode;
-    private RadarSettings activeSettings;
+    private String selectedSettingsRadarId;
     private final Map<String, RadarCardBinding> radarCards = new HashMap<>();
     private final Map<String, List<RadarReading>> readingsByRadar = new HashMap<>();
+    private final Map<String, RadarSettings> settingsByRadar = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,25 +77,28 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
         ui.roleMenuButton.setOnClickListener(this::showRoleMenu);
         ui.drawerStart.setOnClickListener(v -> setScanning(true));
         ui.drawerStop.setOnClickListener(v -> setScanning(false));
-        ui.adminLogout.setOnClickListener(v -> setAdminMode(false));
+        ui.adminLogout.setOnClickListener(v -> {
+            repository.logout();
+            setAdminMode(false);
+        });
         ui.addRadarButton.setOnClickListener(v -> {
             if (adminMode && connected) {
                 ui.addRadarButton.setEnabled(false);
-                repository.addRadar();
+                repository.loadClaimableRadars();
             } else if (!connected) {
-                new AlertDialog.Builder(this).setMessage("Connect to the backend before adding a radar.")
+                new AlertDialog.Builder(this).setMessage("Connect to the backend before claiming a radar.")
                         .setPositiveButton("OK", null).show();
             }
         });
         ui.sendSettingsButton.setOnClickListener(v -> {
-            if (!adminMode || !connected) {
+            if (!adminMode || !connected || selectedSettingsRadarId == null) {
                 return;
             }
             RadarSettings settings = new RadarSettings(
                     ui.coverageSeek.getProgress(),
                     ui.motorSweepSeek.getProgress(),
                     ui.sensitivitySeek.getProgress() + 2);
-            repository.sendSettings(settings);
+            repository.sendSettings(selectedSettingsRadarId, settings);
             setLabel(ui.linkMessage, "Saving settings…", R.color.muted);
         });
 
@@ -111,6 +115,34 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
                 repository.setPollInterval(intervals[position]);
             }
             public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        ui.settingsRadarSpinner.setAdapter(new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_dropdown_item, new ArrayList<>()));
+        ui.settingsRadarSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View row, int position, long id) {
+                Object item = parent.getItemAtPosition(position);
+                if (!(item instanceof RadarDevice)) {
+                    selectedSettingsRadarId = null;
+                    ui.sendSettingsButton.setEnabled(false);
+                    return;
+                }
+                RadarDevice radar = (RadarDevice) item;
+                selectedSettingsRadarId = radar.id;
+                RadarSettings settings = settingsByRadar.get(radar.id);
+                if (settings == null && connected) {
+                    setLabel(ui.activeSettingsValue, "Loading settings…", R.color.muted);
+                    repository.loadSettings(radar.id);
+                } else {
+                    showSettings(settings);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                selectedSettingsRadarId = null;
+                ui.sendSettingsButton.setEnabled(false);
+            }
         });
         bindSlider(ui.coverageSeek, ui.coverageValue, 0, "%");
         bindSlider(ui.motorSweepSeek, ui.motorSweepValue, 0, "°");
@@ -133,19 +165,32 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
     }
 
     @Override
-    public void onSettingsReceived(RadarSettings settings) {
-        activeSettings = settings;
-        for (Map.Entry<String, RadarCardBinding> entry : radarCards.entrySet()) {
-            List<RadarReading> history = readingsByRadar.get(entry.getKey());
-            if (history != null) {
-                updateDetection(entry.getValue(), history.get(0));
-            }
+    public void onSettingsReceived(String radarId, RadarSettings settings) {
+        settingsByRadar.put(radarId, settings);
+        RadarCardBinding card = radarCards.get(radarId);
+        List<RadarReading> history = readingsByRadar.get(radarId);
+        if (card != null && history != null) {
+            updateDetection(card, radarId, history.get(0));
+        }
+        if (radarId.equals(selectedSettingsRadarId)) {
+            showSettings(settings);
+        }
+    }
+
+    private void showSettings(RadarSettings settings) {
+        if (settings == null) {
+            setLabel(ui.activeSettingsValue,
+                    selectedSettingsRadarId == null ? "Select a radar" : "Settings unavailable",
+                    R.color.muted);
+            ui.sendSettingsButton.setEnabled(false);
+            return;
         }
         setLabel(ui.activeSettingsValue, settings.toDisplayLabel(), R.color.success);
         ui.coverageSeek.setProgress(settings.getRobotCoverage());
         ui.motorSweepSeek.setProgress(settings.getMotorSweepDegrees());
         ui.sensitivitySeek.setProgress(settings.getSensitivityCm() - 2);
-        setLabel(ui.linkMessage, "Backend settings loaded", R.color.success);
+        ui.sendSettingsButton.setEnabled(connected && adminMode);
+        setLabel(ui.linkMessage, "Settings loaded for selected radar", R.color.success);
     }
 
     @Override
@@ -260,7 +305,8 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
     private void setAdminMode(boolean enabled) {
         adminMode = enabled;
         ui.adminAccess.setText(enabled ? "Admin • signed in" : "Admin");
-        ui.sendSettingsButton.setEnabled(enabled && connected);
+        ui.sendSettingsButton.setEnabled(enabled && connected && selectedSettingsRadarId != null
+                && settingsByRadar.containsKey(selectedSettingsRadarId));
         ui.getRoot().setDrawerLockMode(enabled ? DrawerLayout.LOCK_MODE_UNLOCKED
                 : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         ui.addRadarButton.setVisibility(enabled ? View.VISIBLE : View.GONE);
@@ -301,8 +347,9 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
     }
 
     private void connectToBackend(String baseUrl) {
-        activeSettings = null;
+        selectedSettingsRadarId = null;
         readingsByRadar.clear();
+        settingsByRadar.clear();
         renderReadings();
         renderRadars(Collections.emptyList());
         setLabel(ui.connectionStatus, "CONNECTING", R.color.accent);
@@ -322,7 +369,8 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
         ui.scanButton.setEnabled(connected);
         ui.drawerStart.setEnabled(connected && !scanning);
         ui.drawerStop.setEnabled(connected && scanning);
-        ui.sendSettingsButton.setEnabled(connected && adminMode);
+        ui.sendSettingsButton.setEnabled(connected && adminMode && selectedSettingsRadarId != null
+                && settingsByRadar.containsKey(selectedSettingsRadarId));
         ui.addRadarButton.setEnabled(connected);
         for (RadarCardBinding card : radarCards.values()) {
             card.radarView.setSweepEnabled(scanning);
@@ -340,15 +388,46 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
     @Override
     public void onRadarsChanged(List<RadarDevice> radars) {
         renderRadars(radars);
-        ui.addRadarButton.setEnabled(true);
+        ArrayAdapter<RadarDevice> adapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, new ArrayList<>(radars));
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ui.settingsRadarSpinner.setAdapter(adapter);
+        ui.addRadarButton.setEnabled(connected && adminMode);
+        if (radars.isEmpty()) {
+            selectedSettingsRadarId = null;
+            showSettings(null);
+        } else {
+            selectedSettingsRadarId = radars.get(0).id;
+            ui.settingsRadarSpinner.setSelection(0);
+            showSettings(settingsByRadar.get(selectedSettingsRadarId));
+        }
+    }
+
+    @Override
+    public void onClaimableRadarsChanged(List<RadarDevice> radars) {
+        ui.addRadarButton.setEnabled(connected && adminMode);
+        if (radars.isEmpty()) {
+            new AlertDialog.Builder(this)
+                    .setMessage("No unassigned radars are registered. The C server must register a device first.")
+                    .setPositiveButton("OK", null)
+                    .show();
+            return;
+        }
+        CharSequence[] names = new CharSequence[radars.size()];
+        for (int i = 0; i < radars.size(); i++) {
+            names[i] = radars.get(i).name;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Claim a registered radar")
+                .setItems(names, (dialog, which) -> repository.claimRadar(radars.get(which).id))
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void renderRadars(List<RadarDevice> radars) {
         ui.radarCardsContainer.removeAllViews();
         radarCards.clear();
-        if (radars.isEmpty()) {
-            radars = Collections.singletonList(new RadarDevice("default-radar", "Radar"));
-        }
+        ui.emptyRadars.setVisibility(radars.isEmpty() ? View.VISIBLE : View.GONE);
         for (RadarDevice radar : radars) {
             RadarCardBinding card = RadarCardBinding.inflate(getLayoutInflater(), ui.radarCardsContainer, false);
             card.title.setText(radar.name);
@@ -373,7 +452,7 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
         }
         card.distance.value.setText(reading.getDistanceLabel());
         card.angle.value.setText(reading.getAngleLabel());
-        updateDetection(card, reading);
+        updateDetection(card, radarId, reading);
         card.radarView.setReading(reading, scanning);
         List<RadarReading> history = readingsByRadar.get(radarId);
         if (history == null) {
@@ -387,10 +466,11 @@ public class DashboardActivity extends AppCompatActivity implements HttpRadarRep
         renderReadings();
     }
 
-    private void updateDetection(RadarCardBinding card, RadarReading reading) {
+    private void updateDetection(RadarCardBinding card, String radarId, RadarReading reading) {
         String detected = "—";
-        if (activeSettings != null) {
-            detected = reading.getDistanceCm() <= activeSettings.getSensitivityCm() ? "Yes" : "No";
+        RadarSettings settings = settingsByRadar.get(radarId);
+        if (settings != null) {
+            detected = reading.getDistanceCm() <= settings.getSensitivityCm() ? "Yes" : "No";
         }
         card.detection.value.setText(detected);
     }

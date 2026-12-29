@@ -67,6 +67,16 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:orientation="vertical"/>
+        <TextView
+            android:id="@+id/emptyRadars"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="No radar devices assigned"
+            android:textColor="@color/muted"
+            android:textSize="13sp"
+            android:visibility="gone"/>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -169,7 +179,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:text="+"
-            android:contentDescription="Add radar"
+            android:contentDescription="Claim registered radar"
             android:padding="0dp"
             android:textAllCaps="false"
             android:textColor="@color/accent"
@@ -207,6 +217,18 @@
                 android:text="Waiting for backend settings"
                 android:textColor="@color/muted"
                 android:textSize="12sp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Settings for radar"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"/>
+            <Spinner
+                android:id="@+id/settingsRadarSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:contentDescription="Radar whose settings are being edited"/>
 
             <LinearLayout
                 android:layout_width="match_parent"

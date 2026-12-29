@@ -11,14 +11,22 @@ The database is named `radar_db` and contains four tables:
 - `radar_settings`: current settings for each radar, stored as JSONB.
 - `radar_last_scan`: only the latest scan result for each radar, stored as JSONB.
 
-The exact JSON structure of `settings` and `result` must be agreed with the C server and Spring Boot developers.
+The JSONB structures shared by the C server and Spring Boot API are:
+
+- `radar_settings.settings`: `{"robotCoverage":50,"motorSweepDegrees":90,"sensitivityCm":80}`
+- `radar_last_scan.result`: `{"distanceCm":35.5,"angleDegrees":90}`
+
+The C server should store distance in centimetres and angle in degrees (0–180), matching the API contract.
+`radar_last_scan.scanned_at` stores the scan time. The table stores only the latest scan per radar.
 
 ## Application roles
 
 - `c_server`: used by the C server.
 - `spring_server`: used by the Java Spring Boot server.
 
-Each role receives only the permissions required by its service. Spring Boot can update only `radars.admin_id` in the `radars` table.
+Each role receives only the permissions required by its service. The C server registers radar devices and
+creates their initial settings row. Spring Boot can update only `radars.admin_id` in the `radars` table and
+update settings for radars assigned to the authenticated user.
 
 ## Initial setup on a new database
 
@@ -82,6 +90,13 @@ Adjust file paths to the location where you cloned this repository.
 ## Existing developer database
 
 If `radar_db` is already created and configured, do **not** rerun `schema.sql` on that same database: its tables already exist. These scripts document and reproduce the initial setup on a fresh database.
+
+## Client API ownership
+
+- Clients call Spring Boot over REST; they never connect directly to PostgreSQL.
+- Spring Boot authenticates users using `users.password_hash` and scopes radar access through `radars.admin_id`.
+- The Android app can claim an unassigned C-registered radar; Spring Boot does not create device records.
+- Settings are per radar and use `/api/radars/{id}/settings`.
 
 ## Scope
 

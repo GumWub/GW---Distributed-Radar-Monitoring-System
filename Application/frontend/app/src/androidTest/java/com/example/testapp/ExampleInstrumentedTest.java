@@ -65,7 +65,7 @@ public class ExampleInstrumentedTest {
             screen.onActivity(dashboard -> {
                 dashboard.onRadarsChanged(Arrays.asList(
                         new RadarDevice("a", "Alpha"), new RadarDevice("b", "Beta")));
-                dashboard.onSettingsReceived(new RadarSettings(50, 180, 80));
+                dashboard.onSettingsReceived("a", new RadarSettings(50, 180, 80));
                 for (int i = 1; i <= 10; i++) {
                     dashboard.onReading("a", new RadarReading(i, 90, i));
                 }

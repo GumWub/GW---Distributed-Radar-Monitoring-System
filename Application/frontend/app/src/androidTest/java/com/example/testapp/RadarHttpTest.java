@@ -30,13 +30,18 @@ public class RadarHttpTest implements HttpRadarRepository.Listener, HttpRadarRep
     @Override public void onConnectionChanged(boolean connected) { events.add("connected " + connected); }
 
     @Override
+    public void onClaimableRadarsChanged(List<RadarDevice> radars) {
+        events.add("claimable " + radars.size());
+    }
+
+    @Override
     public void onRadarsChanged(List<RadarDevice> radars) {
         events.add("radars " + radars.size());
     }
 
     @Override
-    public void onSettingsReceived(RadarSettings settings) {
-        events.add("range " + settings.getSensitivityCm());
+    public void onSettingsReceived(String id, RadarSettings settings) {
+        events.add("settings " + id + " range " + settings.getSensitivityCm());
     }
 
     @Override
@@ -52,17 +57,29 @@ public class RadarHttpTest implements HttpRadarRepository.Listener, HttpRadarRep
 
     // Answer one real HTTP request on loopback. All test payloads are ASCII.
     private JSONObject reply(ServerSocket server, String route, int status, String json) throws Exception {
+        return reply(server, route, status, json, null);
+    }
+
+    private JSONObject reply(
+            ServerSocket server, String route, int status, String json, String expectedAuthorization)
+            throws Exception {
         try (Socket socket = server.accept()) {
             socket.setSoTimeout(5000);
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                     socket.getInputStream(), StandardCharsets.UTF_8));
             assertEquals(route + " HTTP/1.1", reader.readLine());
             int length = 0;
+            String authorization = null;
             String header;
             while ((header = reader.readLine()) != null && !header.isEmpty()) {
                 if (header.regionMatches(true, 0, "Content-Length:", 0, 15)) {
                     length = Integer.parseInt(header.substring(15).trim());
+                } else if (header.regionMatches(true, 0, "Authorization:", 0, 14)) {
+                    authorization = header.substring(14).trim();
                 }
+            }
+            if (expectedAuthorization != null) {
+                assertEquals(expectedAuthorization, authorization);
             }
             StringBuilder body = new StringBuilder();
             for (int i = 0; i < length; i++) {
@@ -87,37 +104,59 @@ public class RadarHttpTest implements HttpRadarRepository.Listener, HttpRadarRep
             String url = "http://127.0.0.1:" + server.getLocalPort() + "/";
             for (int status : new int[]{401, 403, 200}) {
                 client.authenticate(url, "student", " test ", this);
-                JSONObject login = reply(server, "POST /api/auth/login", status, "text response");
+                String response = status == 200
+                        ? "{\"accessToken\":\"test-token\",\"tokenType\":\"Bearer\",\"expiresIn\":1800}"
+                        : "text response";
+                JSONObject login = reply(server, "POST /api/auth/login", status, response);
                 assertEquals("student", login.getString("username"));
                 assertEquals(" test ", login.getString("password"));
                 assertEquals(status == 200 ? "login accepted" : "Username or password is incorrect.", nextEvent());
             }
             client.connect(url);
-            reply(server, "GET /api/status", 200, "{}");
-            reply(server, "GET /api/radars", 200, "{\"data\":{\"radars\":[{\"id\":\"a\"}]}}");
-            reply(server, "GET /api/settings", 200, "{\"robotCoverage\":50,\"motorSweepDegrees\":90,\"sensitivityCm\":80}");
+            reply(server, "GET /api/status", 200, "{\"status\":\"UP\"}", "Bearer test-token");
+            reply(server, "GET /api/radars", 200,
+                    "{\"radars\":[{\"id\":\"a\",\"name\":\"Alpha\"}]}",
+                    "Bearer test-token");
+            reply(server, "GET /api/radars/a/settings", 200,
+                    "{\"robotCoverage\":50,\"motorSweepDegrees\":90,\"sensitivityCm\":80}",
+                    "Bearer test-token");
             assertEquals("connected true", nextEvent());
             assertEquals("radars 1", nextEvent());
-            assertEquals("range 80", nextEvent());
+            assertEquals("settings a range 80", nextEvent());
 
             client.setPollInterval(1000);
             client.startScanning();
-            reply(server, "GET /api/radars/a/reading", 200, "{\"distance\":30,\"angle\":181}");
+            reply(server, "GET /api/radars/a/reading", 200,
+                    "{\"distance\":30,\"angle\":181}", "Bearer test-token");
             assertTrue(nextEvent().contains("invalid radar values"));
-            reply(server, "GET /api/radars/a/reading", 200, "{\"data\":{\"distance\":30,\"angle\":45}}");
+            reply(server, "GET /api/radars/a/reading", 200,
+                    "{\"data\":{\"distance\":30,\"angle\":45}}", "Bearer test-token");
             assertEquals("a 30.0 45.0", nextEvent());
             client.stopScanning();
 
-            client.addRadar();
-            JSONObject added = reply(server, "POST /api/radars", 200, "{\"id\":\"b\"}");
-            assertEquals("Radar 2", added.getString("name"));
+            client.loadClaimableRadars();
+            reply(server, "GET /api/radars/available-to-claim", 200,
+                    "{\"radars\":[{\"id\":\"b\",\"name\":\"Beta\"}]}",
+                    "Bearer test-token");
+            assertEquals("claimable 1", nextEvent());
+            client.claimRadar("b");
+            reply(server, "PUT /api/radars/b/claim", 200,
+                    "{\"id\":\"b\",\"name\":\"Beta\"}", "Bearer test-token");
+            reply(server, "GET /api/radars", 200,
+                    "{\"radars\":[{\"id\":\"a\",\"name\":\"Alpha\"},{\"id\":\"b\",\"name\":\"Beta\"}]}",
+                    "Bearer test-token");
+            reply(server, "GET /api/radars/b/settings", 200,
+                    "{\"robotCoverage\":50,\"motorSweepDegrees\":90,\"sensitivityCm\":80}",
+                    "Bearer test-token");
             assertEquals("radars 2", nextEvent());
-            client.sendSettings(new RadarSettings(60, 120, 70));
-            JSONObject settings = reply(server, "PUT /api/settings", 200, "");
+            assertEquals("settings b range 80", nextEvent());
+            client.sendSettings("a", new RadarSettings(60, 120, 70));
+            JSONObject settings = reply(server, "PUT /api/radars/a/settings", 200, "",
+                    "Bearer test-token");
             assertEquals(60, settings.getInt("robotCoverage"));
             assertEquals(120, settings.getInt("motorSweepDegrees"));
             assertEquals(70, settings.getInt("sensitivityCm"));
-            assertEquals("range 70", nextEvent());
+            assertEquals("settings a range 70", nextEvent());
             client.disconnect();
             assertEquals("connected false", nextEvent());
         } finally {

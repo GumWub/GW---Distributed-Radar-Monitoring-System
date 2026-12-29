@@ -1,0 +1,1994 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/PageMode /UseNone
+/Pages 2 0 R
+/Type /Catalog
+>>
+endobj
+2 0 obj
+<<
+/Count 6
+/Kids [ 3 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R ]
+/Type /Pages
+>>
+endobj
+3 0 obj
+<<
+/Contents <<
+/Length 7356
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.839216 .878431 .898039 RG
+.5 w
+n 42 31 m 553.2756 31 l S
+BT /F1 7 Tf 8.4 TL ET
+.364706 .439216 .501961 rg
+BT 1 0 0 1 42 19 Tm (Radar monitoring system | Architecture & backend guide) Tj T* ET
+BT 1 0 0 1 549.3836 19 Tm (1) Tj T* ET
+Q
+q
+1 0 0 1 48 773.2126 cm
+Q
+q
+1 0 0 1 48 756.2126 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 5 Tm /F1 12 Tf 17 TL (RADAR MONITORING SYSTEM) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 686.2126 cm
+q
+BT 1 0 0 1 0 36 Tm 31 TL /F2 26 Tf .070588 .14902 .227451 rg (Architecture & Spring Boot) Tj  T* (Backend Starting Guide) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 644.2126 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 22 Tm /F1 12 Tf 17 TL (A code-grounded view of the current modules, target three-service Linux deployment, API) Tj T* (contract, and secure implementation sequence.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 624.874 cm
+Q
+q
+1 0 0 1 42.6378 572.874 cm
+q
+.917647 .952941 .964706 rg
+n 0 52 510 -52 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+BT 1 0 0 1 0 27.4 Tm 12 TL /F2 8.6 Tf .137255 .207843 .278431 rg (Target deployment:) Tj /F1 8.6 Tf ( one Linux machine hosted in VirtualBox runs three independent server processes: the C device-facing) Tj T* (server, the Spring Boot REST backend shared by mobile/web clients, and PostgreSQL. Clients talk to Spring Boot; they must) Tj T* (never connect directly to PostgreSQL.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.5 w
+n 0 52 m 510 52 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 52 l S
+n 510 0 m 510 52 l S
+.090196 .419608 .529412 RG
+3 w
+n 0 0 m 0 52 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 561.5354 cm
+Q
+q
+1 0 0 1 48 539.5354 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Target architecture) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 289.5354 cm
+.090196 .419608 .529412 RG
+1.2 w
+[4 3] 0 d
+n
+128 10 m
+494 10 l
+498.4224 10 502 13.5776 502 18 c
+502 222 l
+502 226.4224 498.4224 230 494 230 c
+128 230 l
+123.5776 230 120 226.4224 120 222 c
+120 18 l
+120 13.5776 123.5776 10 128 10 c
+h
+S
+[] 0 d
+.070588 .14902 .227451 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 132 213 Tm (LINUX HOST \(VirtualBox\) - three separate services) Tj T* ET
+.917647 .952941 .964706 rg
+.839216 .878431 .898039 RG
+n
+8 164 m
+97 164 l
+100.3168 164 103 166.6832 103 170 c
+103 207 l
+103 210.3168 100.3168 213 97 213 c
+8 213 l
+4.6832 213 2 210.3168 2 207 c
+2 170 l
+2 166.6832 4.6832 164 8 164 c
+h
+B*
+.070588 .14902 .227451 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 15.496 198 Tm (Arduino + HC-SR04) Tj T* ET
+.137255 .207843 .278431 rg
+BT /F1 6.6 Tf 7.92 TL ET
+BT 1 0 0 1 31.9575 185 Tm (stepper scans) Tj T* ET
+BT 1 0 0 1 20.226 176 Tm (distance currently mm) Tj T* ET
+.917647 .952941 .964706 rg
+.839216 .878431 .898039 RG
+n
+8 91 m
+97 91 l
+100.3168 91 103 93.6832 103 97 c
+103 133 l
+103 136.3168 100.3168 139 97 139 c
+8 139 l
+4.6832 139 2 136.3168 2 133 c
+2 97 l
+2 93.6832 4.6832 91 8 91 c
+h
+B*
+.070588 .14902 .227451 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 28.944 124 Tm (Android app) Tj T* ET
+.137255 .207843 .278431 rg
+BT /F1 6.6 Tf 7.92 TL ET
+BT 1 0 0 1 35.9934 111 Tm (Java / XML) Tj T* ET
+BT 1 0 0 1 22.9749 102 Tm (existing REST client) Tj T* ET
+.917647 .952941 .964706 rg
+.839216 .878431 .898039 RG
+n
+8 25 m
+97 25 l
+100.3168 25 103 27.6832 103 31 c
+103 63 l
+103 66.3168 100.3168 69 97 69 c
+8 69 l
+4.6832 69 2 66.3168 2 63 c
+2 31 l
+2 27.6832 4.6832 25 8 25 c
+h
+B*
+.070588 .14902 .227451 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 22.94 54 Tm (Future web app) Tj T* ET
+.137255 .207843 .278431 rg
+BT /F1 6.6 Tf 7.92 TL ET
+BT 1 0 0 1 24.9846 41 Tm (not present in repo) Tj T* ET
+BT 1 0 0 1 26.6412 32 Tm (shares REST API) Tj T* ET
+.913725 .968627 .94902 rg
+.839216 .878431 .898039 RG
+n
+143 145 m
+234 145 l
+237.3168 145 240 147.6832 240 151 c
+240 193 l
+240 196.3168 237.3168 199 234 199 c
+143 199 l
+139.6832 199 137 196.3168 137 193 c
+137 151 l
+137 147.6832 139.6832 145 143 145 c
+h
+B*
+.070588 .14902 .227451 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 172.492 184 Tm (C server) Tj T* ET
+.137255 .207843 .278431 rg
+BT /F1 6.6 Tf 7.92 TL ET
+BT 1 0 0 1 165.5749 171 Tm (device ingress /) Tj T* ET
+BT 1 0 0 1 174.9337 162 Tm (DB writer) Tj T* ET
+.913725 .945098 .980392 rg
+.839216 .878431 .898039 RG
+n
+269 145 m
+368 145 l
+371.3168 145 374 147.6832 374 151 c
+374 193 l
+374 196.3168 371.3168 199 368 199 c
+269 199 l
+265.6832 199 263 196.3168 263 193 c
+263 151 l
+263 147.6832 265.6832 145 269 145 c
+h
+B*
+.070588 .14902 .227451 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 287.832 184 Tm (Spring Boot API) Tj T* ET
+.137255 .207843 .278431 rg
+BT /F1 6.6 Tf 7.92 TL ET
+BT 1 0 0 1 290.8064 171 Tm (REST JSON :8080) Tj T* ET
+BT 1 0 0 1 289.7933 162 Tm (auth + app services) Tj T* ET
+1 .952941 .901961 rg
+.839216 .878431 .898039 RG
+n
+392 54 m
+482 54 l
+485.3168 54 488 56.6832 488 60 c
+488 105 l
+488 108.3168 485.3168 111 482 111 c
+392 111 l
+388.6832 111 386 108.3168 386 105 c
+386 60 l
+386 56.6832 388.6832 54 392 54 c
+h
+B*
+.070588 .14902 .227451 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 413.884 96 Tm (PostgreSQL) Tj T* ET
+.137255 .207843 .278431 rg
+BT /F1 6.6 Tf 7.92 TL ET
+BT 1 0 0 1 414.6194 83 Tm (radar_db :5432) Tj T* ET
+BT 1 0 0 1 417.0086 74 Tm (localhost only) Tj T* ET
+.090196 .419608 .529412 RG
+.090196 .419608 .529412 rg
+1.1 w
+n 103 188 m 120 188 l S
+n 120 188 m 120 173 l S
+n 120 173 m 137 173 l S
+.090196 .419608 .529412 rg
+.090196 .419608 .529412 RG
+.5 w
+n 137 173 m 132.4978 175.1748 l 132.4978 170.8252 l h
+B*
+.364706 .439216 .501961 rg
+BT /F1 6.3 Tf 7.56 TL ET
+BT 1 0 0 1 83.64055 194 Tm (device protocol TBD) Tj T* ET
+.090196 .419608 .529412 RG
+.090196 .419608 .529412 rg
+1.1 w
+n 103 115 m 215 115 l S
+n 215 115 m 215 159 l S
+n 215 159 m 263 159 l S
+.090196 .419608 .529412 rg
+.090196 .419608 .529412 RG
+.5 w
+n 263 159 m 258.4978 161.1748 l 258.4978 156.8252 l h
+B*
+.364706 .439216 .501961 rg
+BT /F1 6.3 Tf 7.56 TL ET
+BT 1 0 0 1 169.3694 124 Tm (HTTPS / REST JSON) Tj T* ET
+.090196 .419608 .529412 RG
+.090196 .419608 .529412 rg
+1.1 w
+n 103 47 m 238 47 l S
+n 238 47 m 238 151 l S
+n 238 151 m 263 151 l S
+.090196 .419608 .529412 rg
+.090196 .419608 .529412 RG
+.5 w
+n 263 151 m 258.4978 153.1748 l 258.4978 148.8252 l h
+B*
+.364706 .439216 .501961 rg
+BT /F1 6.3 Tf 7.56 TL ET
+BT 1 0 0 1 187.2645 55 Tm (same API contract) Tj T* ET
+.090196 .419608 .529412 RG
+.090196 .419608 .529412 rg
+1.1 w
+n 188 145 m 188 129 l S
+n 188 129 m 422 129 l S
+n 422 129 m 422 111 l S
+.090196 .419608 .529412 rg
+.090196 .419608 .529412 RG
+.5 w
+n 422 111 m 424.1748 115.5022 l 419.8252 115.5022 l h
+B*
+.364706 .439216 .501961 rg
+BT /F1 6.3 Tf 7.56 TL ET
+BT 1 0 0 1 274.7962 132 Tm (c_server role) Tj T* ET
+.090196 .419608 .529412 RG
+.090196 .419608 .529412 rg
+1.1 w
+n 318 145 m 318 123 l S
+n 318 123 m 449 123 l S
+n 449 123 m 449 111 l S
+.090196 .419608 .529412 rg
+.090196 .419608 .529412 RG
+.5 w
+n 449 111 m 451.1748 115.5022 l 446.8252 115.5022 l h
+B*
+.364706 .439216 .501961 rg
+BT /F1 6.3 Tf 7.56 TL ET
+BT 1 0 0 1 347.7937 126 Tm (spring_server role) Tj T* ET
+.364706 .439216 .501961 rg
+BT /F3 6.5 Tf 7.8 TL ET
+BT 1 0 0 1 132 22 Tm (Keep the DB port off the client network. Example device port is intentionally unspecified.) Tj T* ET
+Q
+q
+1 0 0 1 48 283.8661 cm
+Q
+q
+1 0 0 1 48 257.8661 cm
+q
+BT 1 0 0 1 0 12.4 Tm 10 TL /F2 7.6 Tf .364706 .439216 .501961 rg (Evidence date:) Tj /F1 7.6 Tf ( 19 December 2026. Prepared from the repository source and "Cahier De Charges.pdf". This guide distinguishes implemented code) Tj T* (from planned components.) Tj T* ET
+Q
+Q
+ 
+
+endstream
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2887
+>>
+stream
+Gau0EBli(>&cFo.U-GJd*K)70n8^^/8b*ntd`eRH[@>mE84_a/a"5?;XfD<oI1:]Hl?!Y7b%9NScjdY>h.U1!q=l>]hn19s>18ZOJqTrm3=4dr>+a15p#;$dQNX9%&U?s<W'I"L'0f%Po]<ptl-#eE,mjN-Kjio]3/k@Id;%WN`[im5,^MbP@NY0*P8j?BN<FA?4@-K"6)I1e?.8@$/$b3#[OI!?/"6q3YPLQ:oPZeWo#l(#q696CrIrP&r0)"*]%E=&rdiY8e+sY,S4O/il30`jNO$N>fLP:Nd[j8T@l$G@5j-^r0Ub0++$\ir?pFGP-eOJR'l^h"+.kmN35[^f4I2n#cONb8mJD+2fC)LB^O&PQJ$.AKhd0O=%J<RR=+<pLFp97C+/5C?OG#nrjnZ/'-<Q[4W@uAW10,P#:<ORfXu6LCUUD2e$?um#,DYT"aLZpe^UsU:m1h,D56)tjSHp66hA5tGU2.54TaU^%l7^YYdr;98hfbQ.#$=C#X`XT1Yf$o4i*3,P6*IoHAZk9nCpm]Md$q&KW\OE+*I`5rY()kKc-U#^H8BBCf/Z2qesf;'fPDtj#/,M&Fd$V0_-K\;+&TKU7X@oC-PXR@r!Z7s&]5(!9+;^dX]#4`L2B@W.""'@M8buL>51RS7Ecn8)hd;5V5#qr8FA/?)70@nD?cS"i`Y"I5qKnb7cC\#UU4@Q`j)s[mXTY![a4g+lm9'aLi8j#PgI!XiLU4<%K3'gL2Bs3[9oof2SEZ*+!;-g`4Rfl\t`!Ok.:#(s4"9!%$aNA_0M?ahBo,dkf7;ZbYm]tq.`'<It*l/:k*WlUGsbSrT&l#UV&(MY.#*p^]H/M^&!!5dBWWM];\!Ad*BW0NV,QZ[ND@]1n'a=MeV*)<0SD\lA?t7K\g,^Dt*f$rudICk%hjt.NCep6_Wo<YP$+ofT4YHh</n,'f]4FKRCFLcXA*30F2S91d2*-o]a,0E6lKg`-/t>5&#t:4%mb/dHD`LPK?Su!uhuH`)_@b'`8=pMaar`11:]m(FiEiWDLFQ,c,4/#`^+u_DmQl*M0XrMF;-X>V38!Vg1&eM5>3[)[0KI:ihf0.AX_JC)bT[p/ssu.rP8A;=H]ShL'=R==o!,]=9eggXmVt28K&pie#(,!teoK+u!Zeam4.8rCjEO_fpQ8mTfG:+6^LcC9KR!QOTBg+RNg34:o:L0_8n-rBptqUp6n,lb;fk,-q0a%o>`%P[L2^&K=\H6[UYa;%quKE@Pl5!kHAg[L$QJ'Q2"J*,,Q;$Y`"1>`S[9"C?jh%E!YekhCV8%!]o,nJ9uTVc(eu&d.r<=)?'WV8(HZj+Gm]YNCAl)i2P%+5*##H`=Z[.1fl2%Ui,Pa-MOtRgih,T4^lJG;:FlC^#`T:"$6sb'qEN`f5a'i`]XVL%/,E_GSVR:5*+9%<cQcYp3HUJKnA%d1*Ab"LIco@'[>5aQA64c&kI,PF]^JlVX&hN[:'8Hp?"6nP[?/XXqjodC!OOfk.Q\MF0$k""4bu.!_#)cKGT5r:]1mI\iCN.Ksi>Z!-Fr@$j_KF'dQFEA.74d.3*8`\1N8>N6a=JT1NV,JDK!FsB@lA@[\3e4.Yu1_C[0?MUIL@T5,ZHq6a,*d@jC$J,Iai/=^/P<#>h/$[/7dmQX#/?]L\RSB],:6:Q+FaDNn6SP>,;&<>`:$0o/G%V,aV3Vq=PU;N'M@C-S@THke68?$6bt^",15Hr\BM*ti.#5KMKZp["V+e.rNMK9I;fKhk;l85]8XX:;YHns#Z/XS=gL//u/Mr$3CSUIV<%MfipE&<QEd!^g-=AF`fO_/]j'G+s:4)]_fWoEo?P&97ZL@&"h:.?"2A7bGOX:%\&Uio*4*>bqY!O4#OCu*%2X_9mApFn,dFBFs`K'[8<]fM>_shPYL3HjCjR&grf"dQ]eREci^gQ/-7`!;Z9Z+A$f*q,F2At=-Q-I^YHQV3/p5Dtkqu!mB_mR5-oi'pc5%d'>IcJ+[<q"qne&5&[HQ4.'D[cIip9X.*M6$bUl)n8cb[UG@f(,I;Ya'm3VQ%L5&;?=p;M(3,pi>::0'X&3BNu-uBSLOZZ,<JbHtooC/p!e<CG;#!E=AQZ,ggM0D(qMcMgR<?RP[eRYp-[6mjDEb$Vs$6C3--*X_rWQ.tLVki)E9a*o?Gaeo/MF4UkC6mj;:rf^jN-5.:/e[<YgC72u!il>"&Aqenh4gsUj'bam*+>QCoRHS\7KrGl_br]$;>UK-%KmJ7o$o[*0q%<rT*,!#A:Yad]F&FXiuZTe/D1j<"oq1F`cQBT+)'&Gp$K"OqUi08MT7H$tm%W1''Zp&fE?^(`2.rHZ,WED'uQKo(1Gs>K?%>V+d]20OP6"H?B6ugt*..@#jCO8HP6n'CW]/9?6HMq9+'Qsh0Hc6i4/G9l*>]E<gL@$jrajeS;&R_jsJAjBr_r*Gg.bQ>f34<@N'/4Np^oZ+7?IAPf\NbHTRgITQ-:_8\>;[iYBDl>`ontsu4:5P[as%5^!Fkt/K8>q!A7p>fJ/Cc_No!<qV\I-1s33]9G&=)ML2S2(Hqd=q&U/&"e!r3hrF=%Dmfd&G#U2WU)da?Y?gnMdfcdc>+X$.agmcgZ5*3OQ$l;V7c5>I9)J3.M]@IqmY)GJhdrm]PceU5_k*eu'*ko#;-]ajKc1n1;)@m)p>P:V>#7N-;-EF-sg,An!kN-ugMsIR_2dS5$CID:lmIsTu`m^h)0DRrGQ[F:1acG7Nrk2F\o(hISi862da9K>)`K/&@I$)i5Sa6+\&5+,>9)?p)j.@sf]PD;8"Q)RnrXJ:QqKCUZ(dFntGar'*R.X/%nKks0p>2Z+s3[V7-"&Gl`DL($*O]O/M>QQ0dgCd"00@YC]$[maZDK?`l:p%&g\f=jFB\SK2c#!J~>
+endstream
+endobj
+5 0 obj
+<<
+/F1 6 0 R
+/F2 7 0 R
+/F3 8 0 R
+/F4 9 0 R
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/BaseFont /Helvetica-Oblique
+/Encoding /WinAnsiEncoding
+/Name /F3
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+9 0 obj
+<<
+/BaseFont /Courier
+/Encoding /WinAnsiEncoding
+/Name /F4
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+10 0 obj
+<<
+/Contents <<
+/Length 7557
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.839216 .878431 .898039 RG
+.5 w
+n 42 31 m 553.2756 31 l S
+BT /F1 7 Tf 8.4 TL ET
+.364706 .439216 .501961 rg
+BT 1 0 0 1 42 19 Tm (Radar monitoring system | Architecture & backend guide) Tj T* ET
+BT 1 0 0 1 549.3836 19 Tm (2) Tj T* ET
+Q
+q
+1 0 0 1 48 774.8898 cm
+q
+.070588 .14902 .227451 rg
+BT 1 0 0 1 0 4 Tm /F2 17 Tf 21 TL (1. What the repository currently contains) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 726.8898 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 29.9 Tm /F1 9.1 Tf 13 TL (The intended system is a distributed radar monitor: sensors produce measurements, a C service receives device reports,) Tj T* (and a shared application backend serves clients. The source tree is currently a partial implementation, so the target) Tj T* (architecture below is a design direction, not a claim that all three servers already run.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 490.4898 cm
+q
+.070588 .14902 .227451 rg
+n 0 231.4 510 -20 re f*
+1 1 1 rg
+n 0 211.4 510 -40.3 re f*
+.960784 .972549 .980392 rg
+n 0 171.1 510 -30.2 re f*
+1 1 1 rg
+n 0 140.9 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 110.7 510 -30.2 re f*
+1 1 1 rg
+n 0 80.5 510 -20.1 re f*
+.960784 .972549 .980392 rg
+n 0 60.4 510 -30.2 re f*
+1 1 1 rg
+n 0 30.2 510 -30.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 216.4 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Module) Tj T* ET
+Q
+Q
+q
+1 0 0 1 80 216.4 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Observed implementation) Tj T* ET
+Q
+Q
+q
+1 0 0 1 310 216.4 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Implication) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 196.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Android client) Tj T* ET
+Q
+Q
+q
+1 0 0 1 80 176.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 22.6 Tm /F1 7.7 Tf 10.1 TL (Java dashboard and XML layouts in Application/frontend.) Tj T* (HttpRadarRepository calls JSON REST endpoints, loads) Tj T* (radars/settings, polls readings, and sends admin changes.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 310 186.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Existing API behavior is the best starting contract for) Tj T* (Spring.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 156 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Arduino / Board) Tj T* ET
+Q
+Q
+q
+1 0 0 1 80 145.9 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Board/src has HC-SR04 distance scanning and stepper motor) Tj T* (code. Board::HandleRoutine scans and prints distance in mm.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 310 145.9 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (No complete scan report or demonstrated) Tj T* (device-to-server protocol.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 125.8 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (ESP8266) Tj T* ET
+Q
+Q
+q
+1 0 0 1 80 115.7 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (ESP::SendData and ReceiveData are empty; ESP/DOC.txt is a) Tj T* (placeholder.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 310 115.7 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Wi-Fi/server transport and device identity still need) Tj T* (implementation.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 95.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (C server) Tj T* ET
+Q
+Q
+q
+1 0 0 1 80 85.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Server/DOC.txt says server code will live there; the folder) Tj T* (currently contains database scripts/docs only.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 310 85.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (C service is a planned component; define its protocol) Tj T* (and lifecycle.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 65.4 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Spring Boot) Tj T* ET
+Q
+Q
+q
+1 0 0 1 80 65.4 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (No Spring application source/build files found in the repository.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 310 65.4 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Create the API service; it is not yet a running backend.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 45.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (PostgreSQL) Tj T* ET
+Q
+Q
+q
+1 0 0 1 80 35.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Server/Database defines radar_db, schema, two app roles, and) Tj T* (least-privilege grants.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 310 45.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (This is the actual DB direction in the repo.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 15.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Web client) Tj T* ET
+Q
+Q
+q
+1 0 0 1 80 15.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (No web frontend module found.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 310 5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Future web UI should use the same REST contract as) Tj T* (Android.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.35 w
+n 0 231.4 m 510 231.4 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 231.4 l S
+n 510 0 m 510 231.4 l S
+n 0 211.4 m 510 211.4 l S
+n 0 171.1 m 510 171.1 l S
+n 0 140.9 m 510 140.9 l S
+n 0 110.7 m 510 110.7 l S
+n 0 80.5 m 510 80.5 l S
+n 0 60.4 m 510 60.4 l S
+n 0 30.2 m 510 30.2 l S
+n 74 0 m 74 231.4 l S
+n 304 0 m 304 231.4 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 479.1512 cm
+Q
+q
+1 0 0 1 42.6378 427.1512 cm
+q
+1 .952941 .901961 rg
+n 0 52 510 -52 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+BT 1 0 0 1 0 27.4 Tm 12 TL /F2 8.6 Tf .137255 .207843 .278431 rg (Hardware-to-API data mismatch to resolve:) Tj /F1 8.6 Tf ( Board code currently measures distance in millimetres and shows no angle in the) Tj T* (report. Android expects distance in centimetres and an angle in degrees \(0-180\). The C/device protocol must add the sweep) Tj T* (position and define units/timestamps, or the backend adapter must normalize a complete device payload.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.5 w
+n 0 52 m 510 52 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 52 l S
+n 510 0 m 510 52 l S
+.772549 .415686 .12549 RG
+3 w
+n 0 0 m 0 52 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 405.1512 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Recommended responsibility boundaries) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 374.7512 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (Board + ESP:) Tj /F1 8.8 Tf ( sample distance, track the motor angle, identify/authenticate the unit, and send a versioned measurement to) Tj T* 8 0 Td (the C service.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 344.3512 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (C server:) Tj /F1 8.8 Tf ( accept device reports, validate unit identity and payloads, and persist the latest scan with the c_server database) Tj T* 8 0 Td (role.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 313.9512 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (Spring Boot:) Tj /F1 8.8 Tf ( expose the single client REST API, authenticate users, authorize each radar operation, and read/write only the) Tj T* 8 0 Td (data allowed to spring_server.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 283.5512 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (PostgreSQL:) Tj /F1 8.8 Tf ( store shared state. App/web clients connect only to Spring Boot; neither client nor device should receive) Tj T* 8 0 Td (database credentials.) Tj T* ET
+Q
+Q
+ 
+
+endstream
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+11 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2835
+>>
+stream
+GauHM?$"aY(4Gq\^se=uN@B=6Pk2,C\B1V9Zq5*$A03SUJOmjK9+icV=jbOopcTE9.E\pVGcSr2&lAXKEH/a4c;hZ-quufo]OL6hS5!;p/-spVab&0'g&)k;2*_!0bfc_`(eg?aV-+cApmboE1h5/;4S'2o3NH:&15o9c8Kof]P::o1g!*YI1F81:+OQ+EEU#ntgrW:g?oAHrHV4`u:+sZsAo(eYo4q\%Q;srN7^]P9AU:D:W7ZUQM`+p6,BC,."oB6CnGEeo([Q;s$h4=gs3BakdY9!G8NcU=/=Q:<_pN6AERnRmN2:7TAN20@6UpQD5KP\C"nBeIR2:TlSD;`LB/)uK]S>kJcs]1P4qBdLBuLN;/&>E:-qu)BZ@(K:U,F<h<,K.Hoq")9oa.O+I=`jVP6?d<j;!&'kM0,eS9Zog;o!!O@%A6>V<1TDecl<l7;l)')/"ZQVNm(I_0A&Mr?]peeuI9%BiVF`"fhdXY^M4(k\""DKf@^IRF<m3+n((rL$660Wl7X0$-tUO`L1'&(>J>U.:pea<;#0<P(`LR.7q+k87/LM/VKNm#h!j.5gC;))TbW!X/<62=_Z3d`1#NOp/[R:mc2AkLf/*$ZO8@'CR>+u]CiQe(sbi-.gU_?H!0-X1p@n8)SBki0=IrffA84m,'(?k)^;:/^I8/9-4,'C&c/^Q>Q+n*o[ghh$noQ5(Nlp+ZRNiqo4Ef=G_T!deZ`BpU]Fr?/rG$0Hq8,TBsY!LGt`,6Hg,O\R?(h)SHh3'PLukl+7YFl4+@2=hjW>3Jurb$%Jt+CBY@3=Yi6@$=FUa"p[\Vf]9H((bf]HmqYYpR.)eJrBDu8"rI/0BX1/ti#<.Qm^TuV?eW>.`GG'OJ7?fs;p3:RaH;ZD=4*n%R^8QrjaeHuH@oa#d.FpUuhp@i6gA!876^Df,=t&7%n=\/+qj2N.jBK#M)?l8:f[Z_<Z;n>"%V^@j`gFbP8CsUtNfp'ggRIrPZKkRNF+sjXP-uX%MAJW[5I]0B:UDe[pDBbH74Y?`\F85(]t-I'.4XPEYBYIGo\lf:Se&+U>l,cS"X0'!J;%<X62d]sp;MfZ;&WO6:9'V[,F-Z1d"Z7%[2*]-[FOj'Ybc)i6f'YA8KUtNT`g$fZ9W/_[B(+4Ya=FtUQH6<W,*ifPML/OgRPCUAoFh)DQ`rj?CngL*Mmg`f46/m;^7`#cp_\=QHE2N4K%r8jVtj6MJGVRXPIW.Q]a3<R"JX379)J`&>q\TY6p;e6=cTmh-J;;'nlWE!*\<r$H'.(NIPBdKtAH6/JsbRnn:^MM>'t_F#YXUh0d;\l1AXG":5j7/o,>g>[H80FarD*>K:#2"Q[;W@M2[N[a,gtSG`$YatmC`KcG`uRZciCV92-3O1=qkRX^J:YN;R$'jOmWlWlP<LY[KXCEq(>@4VG.C,'c&rXF"o_m@9C?.rY.i9QbcZNQ%IR@.sZIY6rChs*rA7X<39A==,@V`NLgkI+VJXZL_5rtXJ4<FklVCW`_Z2F^ILQ#!8^EdKnS:4'JkDRV#2Tifos+-cK!L;qOO$;7Bldc_jFpRlm_QQk>LV)T4le"haI-O9`sc_,ZcU\NfDH_M3tgQ!/0@jR>X>*]=raqCdeWR`a1C@sdP47:R]Wd4hJ@;IXOMnJZMF*Ndo9WVhVLtR<cfP@L^?,t`UCZTXDn:T0O[M:_Ch];;pPaiB?oJt^iS-s*!=RL+H!c0SuM2FN-Au!GdXB"be`FVEDQf,O=!`<nA:YuM&MiqcqJS6F=gjB81G'FGRCCS_he&rbC*Cnq*'_Z'BI9<CC@du$PrfgV2(H:!SLZlNS7*&Wq*V[P[$g6i`m3%K7s$DmNe/BW@X^0dt?4"XX#,'1aA>#\_&#oC@s*d2dGDf_dXmZp&Q34a3C:r(tGrP$WNU4FAjr[dog'c_10V38I"?5A4LDei-k[s2Q0Ost^h2HdMB5Cef:"[L8gerV\DBJaq9CpuLI<=L`Cla..nL5[>%FaKXr8Rm=R<7Qp8RO'nh@tcVP[ZgMLO#?]Ak=t?l#Z&nP&<kCMFa>oLnN3YiVV#p]'snoLq.0:CmXL-k^oL[:2Bni$%Pt9-\T;cW@MlW'f-3.BiX#H9,i,O<[[Op;%X%GG#5%$n_Kr_5Wc7aL;kg]=fDkd.en$gMQR*LGcrD%*pZtDpsPg9m7YY0@u_gdB+2'QJXZ`$T?mIc"I];c#M0EtRWJP;7jP0>K:_Y.E9XhDU=m@u\q6nD3acaNbdn"MRF&ChUM<Wh_.bIFm<Xl((E,ZRNTAZjX`u;p,H)^:';Ae8^*TfZs!;`Yb=Nf/8bcs7&$Lpj\/Y(gY+$2ZBkQ'SY[=Y8eEsUjj.V.qP>T,B^5[2s2k0X]o5+&S%i">?BR^9Z9KsfT1'oS/Wlh`<iF%1./Jk]<:9gI<c!)WW2SZ"Dp<l7#dB4;n'%cQ^a=oA&W*X]D6D9r5Q7nk_1hBrFK`(tmmb-KSY)O+69i>PXqhOrp7_C2M_hO2Jpb$Z\Fj+R1Sa\N!n<is;N'_I7mm0?=-Q1kL"-&c78Cu]Jh;QXnnGq1%[[X$O`]`i4D:XoV#7SWD>VtUBNreSWq,EGIa;d:5C&8r(UUm=)6e9ZQ(R,O?W!c%rLlF5A4.-'!Og1KSh7"=H\`;fZ,1Q;SBW_quH,*mfOfHG6dM>0)Y8j3#@>A:25m>W_C,`"n.T1kngq2H^'[52-*(%Z@IcFtf8us523A/jq[Hsa+b>N0gOLR*Re[;aR;)<r0j<`^4N&r6R:nf-O7K4kOP19i!)SD9YJ6+UZZPqFmB8_?"O^F]d>"IZE^%#mmoWgd<J\CK,Y(mF!3C]%"a[s/CMBf@3rrE^;RpQ~>
+endstream
+endobj
+12 0 obj
+<<
+/Contents <<
+/Length 7631
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.839216 .878431 .898039 RG
+.5 w
+n 42 31 m 553.2756 31 l S
+BT /F1 7 Tf 8.4 TL ET
+.364706 .439216 .501961 rg
+BT 1 0 0 1 42 19 Tm (Radar monitoring system | Architecture & backend guide) Tj T* ET
+BT 1 0 0 1 549.3836 19 Tm (3) Tj T* ET
+Q
+q
+1 0 0 1 48 774.8898 cm
+q
+.070588 .14902 .227451 rg
+BT 1 0 0 1 0 4 Tm /F2 17 Tf 21 TL (2. Client API contract to implement) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 739.8898 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 16.9 Tm /F1 9.1 Tf 13 TL (These routes and field names come from HttpRadarRepository.java and its instrumentation test. Preserve them initially so) Tj T* (the Android app can connect, then version deliberate changes.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 473.1898 cm
+q
+.070588 .14902 .227451 rg
+n 0 261.7 510 -20 re f*
+1 1 1 rg
+n 0 241.7 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 211.5 510 -30.2 re f*
+1 1 1 rg
+n 0 181.3 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 151.1 510 -40.3 re f*
+1 1 1 rg
+n 0 110.8 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 80.6 510 -40.3 re f*
+1 1 1 rg
+n 0 40.3 510 -40.3 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 246.7 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Method + route) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111 246.7 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Current client expectation) Tj T* ET
+Q
+Q
+q
+1 0 0 1 349 246.7 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Auth / notes) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 226.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (GET /api/status) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111 226.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Any successful 2xx establishes backend connectivity.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 349 216.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (May be public liveness only; do not expose) Tj T* (sensitive diagnostics.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 196.4 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (POST /api/auth/login) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111 186.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (JSON {"username":"...","password":"..."}; any 2xx means login) Tj T* (succeeded; 401/403 means rejected.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 349 186.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Return a short-lived access token. Current) Tj T* (app does not read or retain a token.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 166.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (GET /api/radars) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111 156.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (JSON radars array; parser accepts {"data":{"radars":[]}} and) Tj T* (several legacy variants. Each item needs string id; name optional.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 349 156.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Authenticated user sees only radars they) Tj T* (may access.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 136 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (GET /api/settings) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111 125.9 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (robotCoverage \(0-100\), motorSweepDegrees \(0-180\),) Tj T* (sensitivityCm \(2-400\). May be wrapped in data.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 349 115.8 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 22.6 Tm /F1 7.7 Tf 10.1 TL (Current route is global;) Tj T* (requirements/database model settings per) Tj T* (radar. Resolve before web work.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 85.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (GET) Tj T* (/api/radars/{id}/reading) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111 85.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (distanceCm \(or distance\) >= 0 and angleDegrees \(or angle\) in) Tj T* (0-180; may be wrapped in data.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 349 85.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Read latest scan; document stale/no-scan) Tj T* (response behavior.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 65.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (POST /api/radars) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111 65.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Request {"name":"Radar N"}; response includes id and name.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 349 45.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 22.6 Tm /F1 7.7 Tf 10.1 TL (Client UI is admin-only, but backend must) Tj T* (enforce authorization. DB grant currently) Tj T* (denies INSERT to spring_server.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 25.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (PUT /api/settings) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111 5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 22.6 Tm /F1 7.7 Tf 10.1 TL (Request) Tj T* ({"robotCoverage":n,"motorSweepDegrees":n,"sensitivityCm":n};) Tj T* (empty 2xx currently accepted.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 349 15.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Admin-only. Add radar id and enforce that) Tj T* (caller is that radar's admin.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.35 w
+n 0 261.7 m 510 261.7 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 261.7 l S
+n 510 0 m 510 261.7 l S
+n 0 241.7 m 510 241.7 l S
+n 0 211.5 m 510 211.5 l S
+n 0 181.3 m 510 181.3 l S
+n 0 151.1 m 510 151.1 l S
+n 0 110.8 m 510 110.8 l S
+n 0 80.6 m 510 80.6 l S
+n 0 40.3 m 510 40.3 l S
+n 105 0 m 105 261.7 l S
+n 343 0 m 343 261.7 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 451.1898 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Authentication is a security boundary, not a UI mode) Tj T* ET
+Q
+Q
+q
+1 0 0 1 42.6378 382.1898 cm
+q
+.984314 .929412 .933333 rg
+n 0 64 510 -64 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+BT 1 0 0 1 0 39.4 Tm 12 TL /F2 8.6 Tf .137255 .207843 .278431 rg (Current gap:) Tj /F1 8.6 Tf ( the Android client sends username/password only to the login route. On any successful response, it flips a local) Tj T* (adminMode flag; POST /api/radars and PUT /api/settings do not include a session/token. UI hiding is not authorization. Until) Tj T* (Spring and the client exchange and send a credential on every protected request, anyone who can reach those mutation routes) Tj T* (could bypass the screen.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.5 w
+n 0 64 m 510 64 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 64 l S
+n 510 0 m 510 64 l S
+.643137 .239216 .239216 RG
+3 w
+n 0 0 m 0 64 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 373.6858 cm
+Q
+q
+1 0 0 1 48 331.0858 cm
+q
+BT 1 0 0 1 12 27.8 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (Recommended first implementation:) Tj /F1 8.8 Tf ( Spring Security verifies BCrypt/Argon2 password hashes and returns a short-lived) Tj T* 8 0 Td (bearer token. Update the Android repository to retain the token in memory and send Authorization: Bearer TOKEN on protected) Tj T* (calls; clear it at logout. Do not store plaintext passwords or put credentials in the backend URL.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 300.6858 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (Authorize per radar:) Tj /F1 8.8 Tf ( use the authenticated user id and radars.admin_id for writes. A 403 must be returned when the user) Tj T* 8 0 Td (does not own that radar; never trust a client-supplied admin id.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 270.2858 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (Web:) Tj /F1 8.8 Tf ( use the same authentication and JSON contract; keep CORS limited to the deployed web origin if browser clients are) Tj T* 8 0 Td (used.) Tj T* ET
+Q
+Q
+ 
+
+endstream
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+13 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2974
+>>
+stream
+GauHMD0+Gi')q<+Z(hgg:="[i0$9ctN8peKFIJQMcJ42u9a;kN#mgpB+D"(+qS.4j+K613En&QD4L&RM!#E2mmQS8R_8@APrm",d='%*R_$<2TX)%2L(;\PInG;G.[f_qNj1nH@V5#jSIJb(_?9![t*tMH^[g*87!-#T(3"B(FMA,ieJBNRgcOk#^p,fQ6M+/QS(Ua.[Sj,tt0N205[rUH!rYVe135"002c+68)f;C>6G9<:;8Vd@B!Rh@7+TSAJA8mQB4$>7@60acGQCm<iT`KcE+RW\)RD+,PA]i.jgAIbY5RT6N(+CPnZ&N.;M$jui\Ui$7q41P('LB\hNZ]GLisg<J?mp&#<pu>0OSj+8>-q]qsXeFXW#*`"r[rVX9qhabaKN@P(_jq8c3NA`%d/-OZi3_R:T;25@J%LN=TO]>I0&bS?&'V"W0C@6k(+NFtH.FKAn3VS`s%f[F$;uUM23Yq[69cRZtQpTD8r*94UtR<-;^5,X$(A<e/p^$pGN`h:r9LAnWHH<g10E(/X>bNe]RrB.>iDk.n#)19O.u$8$Nkb7r_;;q%&C.-*c5h?_27>YRZ3[V730L!9Q$RjhSR,X*/5m!E[kG^oe*rXQE3TC.E3Ij+Gdd([B:$0`J_(p+@/nWTIdkSO%Y3lU6U[=/#'BAp#jqQZ)>[#6+=QTqp^n$-udI8c1QgUFTNRr<OPk72MjCj6_&5p%pEUEleX"P%/pddOdPe,X&s]k2p6TRAq\e$l'>koB]fT_bJ?IGb&X%QU.#6_9]+#8LSr7%qTkP6Zi@`]nt2ft<`h&<oY.H1D5?>EGLhG4PEY7@h>WfZ5)T>Qjon2;3mgE`hAXk"hUbFh-+fcP3ti4Ng,u?dB)c^4$4o'7<^!)T,AnZWm0j2mQRKmG_1<(tdgg6XbKqSriCm?bf&p2+NKY.--@a-n8n1/5@A?A1%G4Y'U-iej<e)`&Aj+I&_;EaD=LSU1BI\K(c%g&+;/U@rd7NYg?>E1fh_kI[ZqimS.1U?+tdnGCqnFGtJs,P6#00E&=M<?/KC\[fcB&Qm`a$i2,A3L,D7-/LEk<nl(K$r\3o[p,+'Y,7m8W*<gf(dtL$sTn#Kne##,P(gq*aW5UTQ#fR5?!_%S>8mJnr#STO`i&PJ'T+.-oO'At#'1mcf@dj;5-t.&gDa.!9eUHK8NWj;/8%5Je=W"3S$@0ME+Qj1USD4S/CP.h#rVQScBZ,d$@E.I6'Oo4k"l+&A\S>j`YB`#nZ@P\9+^/VG`^(;8,&@O4TIUB"]QaW4qn4b=E.iheOI,#nNW?Hu/nf@,^c*&-oh#WJ%S^.N&cOEb^1\G7fJATp@O-kYduVlih4/79ku>Hr6gpl?H(SC_+c/])H$Lo.ot?_2;OO(LC%=Q7`Ct5WiX<TGLfQ<F6hRQIf0d6HT+S5tZ+M0b*JnhK@/>60AfY*[N!*Z#dm?iTES:e=`,B^2/>]P*,i42!f.Jon=m/N[Pq^Ab";_7YU=KK[P_lp$8?m'O">H-jf`md"hDJ#GZP`hAQY@b/%.@_U5G[e'P&J=dI`9DTOp%$VMZ=0eh;=i2^u,0HCT.NSHCtgB+Q6OJ"CG<R1DX;p;#Udfm.WscPTgH072"*PnIW=RD"WHIN>H'&oJ)?/5cLonWX0=pINu8R#)4D[Pn\W[_t\t.ZIb9nd!\GNGCu2b\DmN/Z&)d/;J!g08"3HQW*J;mh3(XJ.p:LC"C.qqnI5X%SsN=q;rg/pah6jED)ned>X9e1l:_0i2JqN)Cjj.Xqc>I/S;Ign<f1J.aG#e%_`.$:?XI&8VkC1@nbm2ql`E^n:qf/#n_rL\Bk19bCsd51KO,bA*EJBHi'\Rp*b5pG\s>O!jF.u:79ML.OnK-#8]nA]1YsX3kV:!5/C,>Jkg8*nV4$l8oeTnga>.:CLY[QK/bgBNr$VFBH#)RqFKN0X%oV*oh`Xp(:>(Q8;/^;^r@Ku.fP9#%BkO0J);?BMBC'[uj'![F`]a&P[f=b#f]R_'[QW=^qqTHKhM.N(O57>5A%6OUkf/$([Pso+eXM5*A/_AljnLKi1nR=?Q0-P_g7#f$r9^>ria<c%_'@5ApH:lAL$cTlZ:o"e;63%jJ]L8j_aMfc@K;#jPolNJ&Wr$MRq(Yti@'C6%9A0&'/$4DjFh%'OT'C)T-SH:+8jp!m6`@I8$#uS*4o&-<m[C9$3AcJZr\h>f9B>ap3q+(]C$52H\lSM#9s4L$=/'@m-7J=cS:[4&mL;U)TUdLZDHhYS"e(`7p(,RFWi85I\G-uQh;HrhHSJicL^9LCaMmBbR`]Gf2?:'Qo/SPXj1?ZAtgG]1:K-$.kN]#`^`G8;M[u8($ne>X1jGPR\b1t["68.#)d=e]i`bd:q<uab36jrg0e0q4X*%&Kfj(HD-%L0+4adI!0PoZgZN^Mj(3&To-/t3K(NlUW:?t0Mr3^8;AYT0Em@&BiOO3_^Tnc:g-M%_$/l-jeXkHCi`T]:eCl71piSP'=d$c?c^Rk,cb+F9%I+5g^pa263)4JS.]7sHU7T`$5)8u1rb)Edgk0JFVSu5qa;K%b?$h2tWW*1=g1Jl$g^7^<EnNkk[(O$uDXm#I/?3<,Au8`8d!NlngVt4!a4ROc^"sOhbh?ChE$Dg.eC;=Db,JOYlBS7HqLG*>m?#[&FpV%9;Ns#mU\/F<ngEqLSa_emgI$-92:eZ2I6fk-rM:\#7Yi8'EkYR5<)Q^"T%f()9n1]^3]7^n[\[ohQPro5NlHL[pj)0a%\`(Yi7LGJ+$4qX<s3WV&QD1[,4LE91&0F;n;!QlQ=dWL`G?7c'uuDX@!*aBZ&t6#D9!fPV4,N"!12Tk2`%fkmB[+O^(mM`eI"l."\#[#)FM.,2F8G9o;][*gbBY1BrdDLOiN(RViq'/-<l^<;r`_<B4k,Am=]W>m[_32,c5P[ro+Ot=\@+lRsT0Q'm`.Q`@;sH8XW+U_o1bC16>EH2:KL@P#6f9RY$/V!5>bIcN~>
+endstream
+endobj
+14 0 obj
+<<
+/Contents <<
+/Length 6876
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.839216 .878431 .898039 RG
+.5 w
+n 42 31 m 553.2756 31 l S
+BT /F1 7 Tf 8.4 TL ET
+.364706 .439216 .501961 rg
+BT 1 0 0 1 42 19 Tm (Radar monitoring system | Architecture & backend guide) Tj T* ET
+BT 1 0 0 1 549.3836 19 Tm (4) Tj T* ET
+Q
+q
+1 0 0 1 48 774.8898 cm
+q
+.070588 .14902 .227451 rg
+BT 1 0 0 1 0 4 Tm /F2 17 Tf 21 TL (3. Database and requirements alignment) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 726.8898 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 29.9 Tm /F1 9.1 Tf 13 TL (The requirements PDF describes MySQL and an autonomous C server, while the repository database scripts are explicitly) Tj T* (PostgreSQL 18. The current schema is the concrete implementation choice; record a team decision to keep PostgreSQL or) Tj T* (migrate before any production data is created.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 570.9898 cm
+q
+.070588 .14902 .227451 rg
+n 0 150.9 510 -20 re f*
+1 1 1 rg
+n 0 130.9 510 -40.3 re f*
+.960784 .972549 .980392 rg
+n 0 90.6 510 -30.2 re f*
+1 1 1 rg
+n 0 60.4 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 30.2 510 -30.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 135.9 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Table) Tj T* ET
+Q
+Q
+q
+1 0 0 1 89 135.9 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Current purpose) Tj T* ET
+Q
+Q
+q
+1 0 0 1 279 135.9 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Integration notes) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 115.8 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (users) Tj T* ET
+Q
+Q
+q
+1 0 0 1 89 105.7 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (username unique, password_hash, client_type) Tj T* (\(mobile/web\), created_at.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 279 95.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 22.6 Tm /F1 7.7 Tf 10.1 TL (No global role/role column; the stated 'single administrator per) Tj T* (radar' is represented by radars.admin_id. client_type is a client) Tj T* (category, not admin permission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 75.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (radars) Tj T* ET
+Q
+Q
+q
+1 0 0 1 89 75.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (name, unique INET ip_address, optional admin_id.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 279 65.4 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Spring may SELECT and update admin_id only. The client POST) Tj T* (/api/radars cannot insert with current grants.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 45.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (radar_settings) Tj T* ET
+Q
+Q
+q
+1 0 0 1 89 35.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (One row per radar; settings JSONB and) Tj T* (updated_by.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 279 35.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Spring SELECT/UPDATE; C SELECT/INSERT only. Agree a) Tj T* (JSON schema and decide how a missing initial row is created.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 15.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (radar_last_scan) Tj T* ET
+Q
+Q
+q
+1 0 0 1 89 15.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (One latest result JSONB and scanned_at per radar.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 279 5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (C SELECT/INSERT/UPDATE; Spring SELECT. No scan-history) Tj T* (table exists, so history should not be implied.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.35 w
+n 0 150.9 m 510 150.9 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 150.9 l S
+n 510 0 m 510 150.9 l S
+n 0 130.9 m 510 130.9 l S
+n 0 90.6 m 510 90.6 l S
+n 0 60.4 m 510 60.4 l S
+n 0 30.2 m 510 30.2 l S
+n 83 0 m 83 150.9 l S
+n 273 0 m 273 150.9 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 548.9898 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Important decisions before implementing repositories) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 506.3898 cm
+q
+BT 1 0 0 1 12 27.8 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (Radar creation:) Tj /F1 8.8 Tf ( the app currently sends POST /api/radars, but spring_server has no INSERT permission on radars. Decide) Tj T* 8 0 Td (whether C registers hardware and Spring only assigns an owner, or grant Spring narrowly-scoped registration rights with a) Tj T* (device-validation workflow. Do not broaden grants casually.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 463.7898 cm
+q
+BT 1 0 0 1 12 27.8 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (Ownership:) Tj /F1 8.8 Tf ( current API uses global GET/PUT settings, while schema ties settings and admins to individual radar ids and the) Tj T* 8 0 Td (brief says only that unit's admin can edit. Prefer /api/radars/{id}/settings and update the app; otherwise the authorization) Tj T* (model cannot be enforced precisely.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 421.1898 cm
+q
+BT 1 0 0 1 12 27.8 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (Device identity:) Tj /F1 8.8 Tf ( the requirements require each unit to authenticate, but the schema has no device credential/identity table.) Tj T* 8 0 Td (Define provisioned device credentials or certificates and store only a verifier/credential reference, not a shared plaintext) Tj T* (secret.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 378.5898 cm
+q
+BT 1 0 0 1 12 27.8 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (JSONB shape:) Tj /F1 8.8 Tf ( agree a versioned payload with the C developers, for example) Tj T* 8 0 Td (settings={robotCoverage,motorSweepDegrees,sensitivityCm}; result={distanceCm,angleDegrees,scannedAt}. Preserve) Tj T* (scanned_at as a proper timestamp and validate ranges at the API boundary.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 348.1898 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 ) Tj /F2 8.8 Tf (History and notifications:) Tj /F1 8.8 Tf ( the Android UI keeps only a short in-memory reading list; the DB stores only the latest scan. The) Tj T* 8 0 Td (brief's notifications and durable history need explicit tables/queues and delivery rules if they remain requirements.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 336.6858 cm
+Q
+q
+1 0 0 1 42.6378 284.6858 cm
+q
+.917647 .952941 .964706 rg
+n 0 52 510 -52 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+BT 1 0 0 1 0 27.4 Tm 12 TL /F2 8.6 Tf .137255 .207843 .278431 rg (Least privilege already present:) Tj /F1 8.6 Tf ( roles.sql creates c_server and spring_server without passwords; permissions.sql separates) Tj T* (the services and restricts Spring's radar update to admin_id. Keep these separate identities. Set each password interactively or) Tj T* (via a secrets manager; never commit them.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.5 w
+n 0 52 m 510 52 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 52 l S
+n 510 0 m 510 52 l S
+.090196 .419608 .529412 RG
+3 w
+n 0 0 m 0 52 l S
+Q
+Q
+Q
+ 
+
+endstream
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+15 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2901
+>>
+stream
+GauHMD0+Gi')q<+Z(GphN_PY#-q`[eA/s?<h9.*>XF0>m#9mR_%GsL6<cttNpNmYU.ESu^k3C'5@`]b&]@`H_T1&hPnIq;I8P\nu7Y=bC"X2.Y.2[=TR_>T!g!Q]BD_di;_3hl,4;eS1Hql'gE(]SK54Tn$*>LC<$0sT?dEi9]BZts;FF3(Z`[l/Y9D!u!;=$[,aN9G>?oedr?LS>RZO8O@.EuloIP4Sr;dL6>.;Mp78?[.\F8@P\f?$oJ125HGdQ_CtP)ln>C!iq[r]mgIC%`c%gl`S8VVZ8I*-\\Y>MJ#nXM+<6`UV$=i2H,T42I!VBJL_a(essj]J,:7d:8Yo)R7f./(e_L*<poRj.Su0U(MI?,mbDjb>57?AM/m1PK;7Ji3,5>4>nN+D]9>uj"Q?uL!LpYViAo1CVm&0[0?dko`>f[Ts8:>Pe0uO>eZq3lD.I%WTi=+gNTi\WM1N_2J#bJAZP'I[&b?[I6t!2as8i69N>g;c'm)KO=[<hZQUslO"+(bC9hu+^uLn^2iCkFNaUiY)j@XO%7BXI;W`Rq2R8OP88?gK;L+NF91>VuJs']E&pX];8Qir%C8ApZJ"ebaDG'aRAOTgLb.?2rX$nT_F"Zq)RKKjmW\2aY0r"IPX<)\m.J40>-&R+hqA3&*i"mU(V'tit2"Y39h>[aXr6oL"p)?K82fr9:l'PsSh@pPD:%??5(NqH+I;`rZ_;!pI@`LY>n*uFA82WIN^Z1f)gCuG7iL>3%H^s:>KAme=3/V]JDp*$-6E2Q#fUE^<^<K;*cfAE!:SrV/oS(JmWi_Dfqiuj)hpHIM1m6=G;lM/aWV>\/RtA`Yer'/j>sZM;D"W)iA6P5[IVnF45Jer.Ub2q(n-AS#,+$dpl;K3/W"N:;:l]`mTpI-kA.%b=CXuMSlf6l_o5Y?!(p)fr[i\AV,.eN5r]9(a9I$A/[lGqV)ga,c;plj?k9?\4KJ!*08<^H,EFr$;2f'2ActG=^,gop48iMQ@=]6V*85aMAHGO7q&?M_JH1Ba=:$.$#baWf+osUF-gP&kq,pgpJ!/-q_dTDL1.9Dr=D81/3'LrGVF6/LkqbRngX#a"J':1q*rT7iaWk&jX$<QL+.P%YG7&bCj_&O=_;"SSWI9RShOc)*Q?G4(aR$hjE<[i6Qc6+TpD!h(cM'q,l]q+g^*Jd;sX@juS"\2T.W1&HAW`f$I%rd(0Hmm"0#lW[a@sk1ce)5`]@grtXT?j9N$ZLf?`G'2Tj,?#Dkh"RuDdK`)Hf%t%Vg%b*iM\uEN@sKSie%b#Qfk]U1U%q0E;eqmlM\pqr>a#_WR+knBB\Oek6ePX<72CL(1[aiOoZhf1;L6m9-aU6,(a[X)uE=mk"[-G%sEloeB>,CE)PKl.<V+;Rtq^s;OAN08WCVBs$cuL'_"Vdm6eUO#Tf[LYaMC^ZiQhA+7k6O$5bC]!EcoY[t41WCpVWAq:r8WolQRN`P::@N`\Y1@s&282oNphk8C<SkHq;hcH>Q-qu!G&/b*pYL>,K4]<i*mf5BD`9"SuTG3al7g3*#;Y"sdA0g<&=L9Y%Hccu<u-V3rEZ9tpq4=t#e`,?`.3sqm\+FG@NUOEmbpcB"oQD*D?=Z:ldIU:CW.*ta-*;b2f;$TW3gZOVP;KhbN)$-d)6On/uSR?#pE[i!Abc*S,]Q&E:K.[=I9L^t5_nG!j@07N(rh&V(0C[V5(f=:=K?948(lPe9::/Q9:2&Kni\IK^B*UL"G=0rE6b3^1!U+[-L+Wq@FZse84'jKb'\>Un=tWVU@&&faV^kX!WRoZ7UF1UB@d;K+?C%XD#>.fCdg3R&Kr>$8g%nYqAL18&e1p8m/X@5,9cMn2E%2q`'qRTsU/()>d*[pK=h0./V(K]u'WEWgcUCpdXiRdM4U(p.NJCj<4TkVJ4ee:CH6Td<BfNl<-89Dp1"i2&AqQQ`ZbE8Z'=qsM%?btbDTuS8*(KOuXGTt?W3kZpA5Z'sFpl1_366/?_`__=ei&Q5'!MfHf=]Ij[/q[HVQ01MVO$ttLTQ4KHrfKu_2]Cn;7VoSUQT\3V6jHARjAF25:2hg!PV6=ehJYiX"7)\$$$.g*#1'?(=+](K'sT'99Y]].jI]nhG^[@f.l\(Os4$Is)Odb)_?Sr"^ATN>-SZ_KkkISdD9K0fq;8:VHJ2*,C1g-'tSHdQOa9/Abp$WR]A4FEE2a&\IBR'3pFeTJ/rk_lbV^81@^]",2H4NXp?RDQnk?h.K-LhJ$e9PSqBlZ`Y1$%Sl)g&"X[=AM22J]rqP9oCR&"7!#H#8*1.+WUs+?q%(/W'&-]ljk&C[<K)"SO?-^XUU4c@JO=,;[&)XOcX=bg"djMqNZm8UdZbFMqS2i@te)qFl.,a<Ir'^%ug@)N+lFcq%b0aVp`p"H%-$U\($8;Kr<">K(6VWX_Qm+[:Qih8jNo=VW[KW]-E3Tl"^%W7G&D7s"=i9rk@pj+8ZHd&52u,UJG@%(fM,E]Y[CJ*C>sa1[eNC%+jt^RpBX]GbV$uq^28SBI>66r%p)KD^CW=4=iU_c[29\f'D/Hdn7j&1rPj5DHD<^<d`oP\c*tV6l9jh%\-`$055?jPN[W\n9E-R+ID`ikMG]k-^hA?ttiFLG&#PjemnTYb32`7ZETCsVh>oQ9$dP1O[.mlGoF,'Hpf4Lfa>Zu*2a'VJtf+R*QOr78_aTZE9j3[<:YIU=Z:4ofG"24c`T)OtbGmq?YUI,7KFpJ_IG7!L#DS,Po(/(r2[&aDf0^HuR^c7>J!NXrQ%fj+u8q?Q"mN<lnn*Ts[\[hC+J+6f&7.A1,'AYMZZuqFIARcZJB+m#4efk,mTG_Y)I6T-r\S^8*;_AF8$jQ5go$NUUc]tKur;R^9\k+45VLU)mlAX/0fcEuFi]aXY>skN)7u3]WkidMN#>&k~>
+endstream
+endobj
+16 0 obj
+<<
+/Contents <<
+/Length 7103
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.839216 .878431 .898039 RG
+.5 w
+n 42 31 m 553.2756 31 l S
+BT /F1 7 Tf 8.4 TL ET
+.364706 .439216 .501961 rg
+BT 1 0 0 1 42 19 Tm (Radar monitoring system | Architecture & backend guide) Tj T* ET
+BT 1 0 0 1 549.3836 19 Tm (5) Tj T* ET
+Q
+q
+1 0 0 1 48 774.8898 cm
+q
+.070588 .14902 .227451 rg
+BT 1 0 0 1 0 4 Tm /F2 17 Tf 21 TL (4. A secure Spring Boot implementation path) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 739.8898 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 16.9 Tm /F1 9.1 Tf 13 TL (Start by implementing the smallest vertical slice that exercises Android -> REST -> Spring -> PostgreSQL, while keeping) Tj T* (C/device ingestion independently testable.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 503.4898 cm
+q
+.070588 .14902 .227451 rg
+n 0 231.4 510 -20 re f*
+1 1 1 rg
+n 0 211.4 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 181.2 510 -30.2 re f*
+1 1 1 rg
+n 0 151 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 120.8 510 -30.2 re f*
+1 1 1 rg
+n 0 90.6 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 60.4 510 -30.2 re f*
+1 1 1 rg
+n 0 30.2 510 -30.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 216.4 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Step) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106 216.4 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Build / prove) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 196.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (1. Freeze contract) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106 186.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Agree route versions, JSON wrappers, units, per-radar settings, errors, ID format, auth token format, device-to-C) Tj T* (payload, and who registers radars.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 166.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (2. Create service) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106 156 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Use a supported Spring Boot release and Java LTS. Add Web, Validation, Spring Security, PostgreSQL driver,) Tj T* (database migration tool \(Flyway\), and JDBC/JPA only as needed.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 135.9 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (3. Model data) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106 125.8 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Map users, radars, settings, and latest scan to the existing PostgreSQL schema. Keep DDL changes in migrations;) Tj T* (set Hibernate ddl-auto=validate, not update/create.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 95.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (4. Implement vertical) Tj T* (slice) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106 95.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (GET status, password verification/login, GET radars/settings/reading; validate all payloads and return stable) Tj T* (JSON/error codes.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 75.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (5. Add authorization) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106 65.4 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Protect admin mutations with bearer auth; verify radar.admin_id for every update. Add a least-privilege DB grant only) Tj T* (when a reviewed use case requires it.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 45.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (6. Connect client) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106 35.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Update Android to save access token for the process/session, attach it to protected requests, and handle 401/403) Tj T* (and logout. Then add the web client against the same contract.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 15.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (7. Integrate devices) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106 5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Implement the agreed ESP/C protocol, authenticated device registration and C persistence; test unit-to-API) Tj T* (freshness and outage behavior.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.35 w
+n 0 231.4 m 510 231.4 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 231.4 l S
+n 510 0 m 510 231.4 l S
+n 0 211.4 m 510 211.4 l S
+n 0 181.2 m 510 181.2 l S
+n 0 151 m 510 151 l S
+n 0 120.8 m 510 120.8 l S
+n 0 90.6 m 510 90.6 l S
+n 0 60.4 m 510 60.4 l S
+n 0 30.2 m 510 30.2 l S
+n 100 0 m 100 231.4 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 481.4898 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Initial configuration \(environment-driven, no secrets in Git\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 407.2898 cm
+q
+.94902 .960784 .968627 rg
+n 0 69.2 381.2 -69.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 7 7 cm
+%PreformattedPara
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 48 Tm /F4 7.2 Tf 9.2 TL (server.port=${SERVER_PORT:8080}) Tj T* (spring.datasource.url=jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/radar_db) Tj T* (spring.datasource.username=${DB_USERNAME:spring_server}) Tj T* (spring.datasource.password=${DB_PASSWORD}) Tj T* (spring.jpa.hibernate.ddl-auto=validate) Tj T* (spring.flyway.enabled=true) Tj T* ET
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.5 w
+n 0 69.2 m 381.2 69.2 l S
+n 0 0 m 381.2 0 l S
+n 0 0 m 0 69.2 l S
+n 381.2 0 m 381.2 69.2 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 401.6205 cm
+Q
+q
+1 0 0 1 48 356.6205 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 29.9 Tm /F1 9.1 Tf 13 TL (Use a root-readable environment file or a secrets manager for DB_PASSWORD and token-signing keys. Bind PostgreSQL) Tj T* (to loopback when all services run on this VM; allow only trusted client traffic to the API. Apply Flyway migrations only after) Tj T* (reconciling the existing schema \(do not rerun schema.sql on an initialized database\).) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 334.6205 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Administrator account setup) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 304.2205 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 The current DB has no global admin role; admin ownership is per radar through users.id -> radars.admin_id. Decide whether) Tj T* 8 0 Td (the bootstrap account is a radar owner or whether a separate global operator role is required.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 261.6205 cm
+q
+BT 1 0 0 1 12 27.8 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 Create a one-time, explicitly enabled bootstrap command/profile that reads ADMIN_USERNAME and ADMIN_PASSWORD) Tj T* 8 0 Td (from the host environment, hashes the password with BCrypt/Argon2, and inserts only if the account does not already exist.) Tj T* (Never commit a default admin password, log credentials, or overwrite an existing hash on restart.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 219.0205 cm
+q
+BT 1 0 0 1 12 27.8 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 Assign each registered radar's admin_id through a protected operation. Require strong unique credentials, rate-limit login) Tj T* 8 0 Td (attempts, use HTTPS, and have a password-reset/rotation process. Database login roles \(spring_server/c_server\) are) Tj T* (separate from human application users.) Tj T* ET
+Q
+Q
+ 
+
+endstream
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+17 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 3137
+>>
+stream
+Gau0ECNIt9(B*)sYs4b*VjqH8gTg@#@@4cR*?M$`S1gFA'O+-;Nb)b!+e6`*^M?KNRhhGcLYg/"33k,QmDmpr$(j>-I/>j/&fj]FqpZuXTZN/j:kUZN7Al?_07.0\)[1\_`,IC=HTo/66a&GCo4NCoU@hhf@6bZ:;AAdl0SoT'/#2W@4m.?n*4@Y\?9]ESQnPQ(NBD^?pW:YT"i%JRF8@,M/8>,h-IU7=k@pbeRa7tgPa,G#J*>7tMmQB%[5*X=9iDpZ<d@%'<LTik2#0P'5C()I=efp]HGa((R60,KllGfRY!/Yt+;@1Z(#E@HGQTT;%S?HSa9tNA_'"\Sg?_\XZZ_tXG.["Sk<89hJe"bZ0q10UllM1oXsdQkR9HW'P#\N'.V,rsB$X20HD>>8r8&QP,+.A0>k%-tF42DL01O5:T16],iU'dS`g&@q9fH-sY[u?O;7VooVTOcKQ)W26AlNAVXDgs9UqS;lVkkm-0MdX&'7*".VrJ)tlHMJc1L4%&UW2b/*RK+pAr8c&<T%2i^]!21U+U^d$t:O>J!qab5QG4`[\4&'EgeG^b9`;&'B(SI.E;f^cUSI7^.4a0,D9P"-`5m!o75^^d.9Y%59`RFFteabg`;FEc.O0q0DRsWO5>9Kg:TUc\Eg5I-\f6G*I4B/f4k-=:H!H7<]bd%$-tZf-'e]@cXp&$6:;KL5()#'&iLZq][tRd^oV[<%'W0la/cOD't8qOpO6c?UK*a/e>:%G96KP=$jqF1]3BC],&E-P+9l^XiMt`No[G;^9i8"`b/h*H\NPGpL])EIm/R-6bNaj25=J&F.`GCmU;4nRH9$HOL=Sg0"bmM#"\clOIWUN;fhtfY!Z4kUBR]$]$-fh[b3FN<W`i5qJ[+U(X5QgM43)2L(NP^RRG`?unTpmk7.V+KD+_*lPda^N][6+W"8<O^5gZc5&hYSt@7tf7!1iH4r;XK1,cP#`Kf52gY2R)lR?Dq>%XKQW-,#b+d3=a,r`7JMqB3+$Yq=q-H#:dM,HWj/>KBEn8J0X.f(!uT:3k]-3]F4<<*EpVZ2ZZ8XQAU(JW%XnPG@1+bHjRa3H/#bPUi#tA7o"j&\?&3Kr$0\[8'[jD"6qT"Hg30^Y9?bf<V&LBiEocik\[8ZYM><D2689ZL;T_<*td#*.oihQgmBoV4bTMeEGuS'u^R&D%&#_b5(.o2DSBfSu5LuEmDWLaZ?@HrV4eE=rgG"XB63bh2Q9gmL$r^').cl+=Ah2rnmGH/'G:!<AjMdc*Pk*U$l&5L*]ugCMa]m.\4C,p1cP8o+Znp&%WU$Rh0c%\HE_0W,XA>`__XbV%'Y++H&6?C=2I4@BjS[%p5C$SHq*/@/YLR6KH:\OVQ[FS)*$uDtg$(#Mt6Fc\uK49JTakk,o[9/SUaWl).,lAZTa0>R375j2+"Z&]>2sJ.um<lK#'k6O[m5#LIT"l8MddE^V;_j;0%9lh0oPSO=YIQ`4-j,#OaB1O^57AX+/dVeT9Y_WW&QFW[_Pk;dl6c;N0/c7f5.n$,s/\'AdR1k;KgQUosm<b6R,E@i/]_sf(;^+=,VOB!Ue"^K%8'eZ./Ys&;Te[Pg.8jL6\cgQTpYDn'd4?Wp@&2^Z>5koSh[@5Za+?>d&%SX7@5VB7mbg(YLh.%6C!28sU0s%CDEKiP[F3".4'q-XdjS_^u<=,4Vcaq0Jf/hKN,=\c+J5Ea[lPdfil9<FP5%^Bd1)%f?ouQD;9>HoX*M0rXK/,gV063(8^P1<2<7"SrjCP@9c^atIs$#h7krkrn)\'0]%,Y?s:=$$mgo,F6jSDgCrm0GEd]'t@Dr5R2aPCjfm@D=:`ZtLue1.):gg2p`XPe(Wlt%tj7?&7qQd*#T0Q,ZP\oHVKHf4@n4hUYh>)"_S>?['^P_);Z^E+Y4'T>@CpdlAom1Flpf6itF1'sXLTqkOLZZNp]'B<P/jd2so3TjMb1:j"?!$<#M='8#_/?LNGlr(Zn2\<fjW?\<i>:J2Hp4GX]!Cq)tcN^+RYO<n0#5DSoJ"7J=6i^-a9H*`MeHUB&K0n(V4`"RPfKi3YPnD6,+91lWq"4L%l1rB+\*&s16Z;1:^S3!>&e!i^V-]QlM3Z1(InHU._no9Xnk8\\g\p0)PG=2bhi9&prEpa1I/NFDm@^",$@BV`Y&.hoPNf7'9BL(ap"7"U*eq?gI!tk<4o!E-^!"!A`jkch%`dVEhk$J<nA_@mMFGDp`=EsYk2S6jl%R9Ja<ZfsZaro\ILR,4>d0X#XRj=.fL>m#HkRC+*buhl@>:E)Q04'Si)u#QEN9oKgKSmc*2D6u\=<aZOB`g'L?pAC.Q<gd_%caGCo_D%F.fY?h0(;N(5ZlMmZcruB/T0]D+[)a.;iAsK/Q86`L59\T1G-?3?Y'(#)*Ilji$.pOd>Xuocq2Mf1q;KN[6WH](r(MbeSTF/V5k]MH(@8cq1f#[8F!8)2*0KL/C4*36dn5]iN<9!<_sc[+-3?HEaB72(0QP4U^1X0e<4BD66j*(Ct\\aRsl<Fprj>2@l3k\jji)MIX>O?U4Eg\"=G@)."_Cer6`=Ydi#:"fld#(muZ)s"+:l!Y*u%dI"J7q\T6>^heiMaUJI]lup2p>15U_;aA!jdmdt`oBoecF7fH#=qF"1)W6E.@UetE^2TN?fTXh]Lnp`sJkf:8-Ao,8&Ssg=S%d3GSKbo'5t1)\/0aC+m)kjZo`R2+$Yd.ND6AUZf"5`Q^K^<u*@CpXE7"?g!e&nBJN\M[4V--L2\N*g3`WbE8lf:,aO-5JLMP]"g3]ofW8=<X>%[*SSlKjbQZRKCqSep>\SX(5Tr,PBH?EildMC%.V7d<U#9;t39%[&37\<kpFED=W7FaOXF.EPrFb;V?:Y1l"c5_P>6^27ag<u0&)nBsrfm8&G%I5LU.56)T;E9rAXAN`Wap6/I$.-Y(jsX35I=tJXc*^-rH21I^Zf,0?L<nDp%ee2Qogcmr5K<E$A/HW3_PK75ABht/qkU#g?T.R#[tKaa<Zn!,F-ie$o*E[4aYYj#Fa%erGI!I(BFbSj7[j.rZ='*=lLXg^E].eL'.^<<dqBl>S1^nAs0'Ga0U-3kk[pa%,uaqIYH`^t>[L_u+DC&BA"gIFD8%T&aBt)6kI=a7_8;0sdGB?R$r)78~>
+endstream
+endobj
+18 0 obj
+<<
+/Contents <<
+/Length 8645
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.839216 .878431 .898039 RG
+.5 w
+n 42 31 m 553.2756 31 l S
+BT /F1 7 Tf 8.4 TL ET
+.364706 .439216 .501961 rg
+BT 1 0 0 1 42 19 Tm (Radar monitoring system | Architecture & backend guide) Tj T* ET
+BT 1 0 0 1 549.3836 19 Tm (6) Tj T* ET
+Q
+q
+1 0 0 1 48 774.8898 cm
+q
+.070588 .14902 .227451 rg
+BT 1 0 0 1 0 4 Tm /F2 17 Tf 21 TL (5. Deploying and verifying on the Linux VirtualBox host) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 751.8898 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Recommended network layout) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 636.2898 cm
+q
+.070588 .14902 .227451 rg
+n 0 110.6 510 -20 re f*
+1 1 1 rg
+n 0 90.6 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 60.4 510 -30.2 re f*
+1 1 1 rg
+n 0 30.2 510 -30.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 95.6 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Process) Tj T* ET
+Q
+Q
+q
+1 0 0 1 101 95.6 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Example bind/port) Tj T* ET
+Q
+Q
+q
+1 0 0 1 271 95.6 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Access rule) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 75.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (PostgreSQL) Tj T* ET
+Q
+Q
+q
+1 0 0 1 101 75.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (127.0.0.1:5432) Tj T* ET
+Q
+Q
+q
+1 0 0 1 271 65.4 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Only local C and Spring services. Do not publish 5432 to the) Tj T* (phone/web network.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 45.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Spring Boot) Tj T* ET
+Q
+Q
+q
+1 0 0 1 101 45.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (VM LAN address:8080 \(or reverse proxy :443\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 271 35.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Only client-facing service. Production clients use HTTPS;) Tj T* (development may use a private LAN.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 15.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (C server) Tj T* ET
+Q
+Q
+q
+1 0 0 1 101 15.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Device-facing listener; port/protocol TBD) Tj T* ET
+Q
+Q
+q
+1 0 0 1 271 5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Allow only the ESP/device network. Example port numbers are not a) Tj T* (protocol decision.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.35 w
+n 0 110.6 m 510 110.6 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 110.6 l S
+n 510 0 m 510 110.6 l S
+n 0 90.6 m 510 90.6 l S
+n 0 60.4 m 510 60.4 l S
+n 0 30.2 m 510 30.2 l S
+n 95 0 m 95 110.6 l S
+n 265 0 m 265 110.6 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 593.6898 cm
+q
+BT 1 0 0 1 12 27.8 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 Choose bridged networking or configure VirtualBox port forwarding so the phone/browser can reach the VM. The Android) Tj T* 8 0 Td (app's current default is http://192.168.1.10:8080; replace it with the VM's actual reachable LAN address. 127.0.0.1 on a) Tj T* (phone is the phone itself, not the VM.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 563.2898 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 Run PostgreSQL, the C daemon, and the Spring Boot JAR as separate managed services \(for example systemd units\), each) Tj T* 8 0 Td (with a dedicated OS identity, restart policy, logs, and startup dependency on PostgreSQL.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 532.8898 cm
+q
+BT 1 0 0 1 12 15.6 Tm -8 0 Td 12.2 TL /F1 8.8 Tf .137255 .207843 .278431 rg (\177 Expose only the API/reverse-proxy and required device-ingress port in the firewall. Use HTTPS/TLS outside local) Tj T* 8 0 Td (development; the Android manifest currently allows cleartext traffic, so disable it for production.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 510.8898 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Verification checklist) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 314.7898 cm
+q
+.070588 .14902 .227451 rg
+n 0 191.1 510 -20 re f*
+1 1 1 rg
+n 0 171.1 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 140.9 510 -30.2 re f*
+1 1 1 rg
+n 0 110.7 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 80.5 510 -30.2 re f*
+1 1 1 rg
+n 0 50.3 510 -30.2 re f*
+.960784 .972549 .980392 rg
+n 0 20.1 510 -20.1 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 176.1 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Test layer) Tj T* ET
+Q
+Q
+q
+1 0 0 1 96 176.1 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.2 Tm /F2 7.8 Tf 10 TL (Acceptance checks) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 156 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Database) Tj T* ET
+Q
+Q
+q
+1 0 0 1 96 145.9 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Fresh install creates the four tables/roles; grants match permissions.sql; wrong DB password fails; C cannot read user) Tj T* (hashes; Spring cannot update radar identity fields other than admin_id.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 125.8 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Spring API) Tj T* ET
+Q
+Q
+q
+1 0 0 1 96 115.7 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Contract tests for each route, validation boundaries, 401/403/404/409 behavior, token expiry, and JSON response) Tj T* (shape. Integration tests use PostgreSQL, not only an in-memory substitute.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 95.6 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Authorization) Tj T* ET
+Q
+Q
+q
+1 0 0 1 96 85.5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Unauthenticated POST/PUT rejected; authenticated non-owner cannot mutate another radar; owner can update only) Tj T* (assigned radar; altered client UI cannot bypass server checks.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 65.4 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Android) Tj T* ET
+Q
+Q
+q
+1 0 0 1 96 55.3 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Connect to VM LAN URL; login success and failure; attach token to mutations; scan values display in correct units;) Tj T* (handle unavailable backend and stale readings.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 35.2 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Device path) Tj T* ET
+Q
+Q
+q
+1 0 0 1 96 25.1 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 12.5 Tm /F1 7.7 Tf 10.1 TL (Authenticated device sends distance + angle + timestamp; C writes one latest result; Spring reads the same result;) Tj T* (disconnect/reconnect does not corrupt state.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Operations) Tj T* ET
+Q
+Q
+q
+1 0 0 1 96 5 cm
+q
+.137255 .207843 .278431 rg
+BT 1 0 0 1 0 2.4 Tm /F1 7.7 Tf 10.1 TL (Restart services and verify recovery; rotate secrets; restrict ports; validate backup/restore and migration rollback plan.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.35 w
+n 0 191.1 m 510 191.1 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 191.1 l S
+n 510 0 m 510 191.1 l S
+n 0 171.1 m 510 171.1 l S
+n 0 140.9 m 510 140.9 l S
+n 0 110.7 m 510 110.7 l S
+n 0 80.5 m 510 80.5 l S
+n 0 50.3 m 510 50.3 l S
+n 0 20.1 m 510 20.1 l S
+n 90 0 m 90 191.1 l S
+Q
+Q
+Q
+q
+1 0 0 1 48 292.7898 cm
+q
+.090196 .419608 .529412 rg
+BT 1 0 0 1 0 2.5 Tm /F2 11.5 Tf 14 TL (Repository files used) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 246.7898 cm
+q
+.364706 .439216 .501961 rg
+BT 1 0 0 1 0 32.4 Tm /F1 7.6 Tf 10 TL (Cahier De Charges.pdf; Application/frontend/app/src/main/java/com/example/testapp/HttpRadarRepository.java; DashboardActivity.java;) Tj T* (RadarDevice.java, RadarReading.java, RadarSettings.java; Application/frontend/app/src/androidTest/java/com/example/testapp/RadarHttpTest.java;) Tj T* (Board/src/board.cpp, esp.cpp; Board/include/radar.h, esp.h; ESP/DOC.txt; Server/DOC.txt; Server/Database/README.md, schema.sql, roles.sql,) Tj T* (permissions.sql.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48 235.2858 cm
+Q
+q
+1 0 0 1 42.6378 183.2858 cm
+q
+.917647 .952941 .964706 rg
+n 0 52 510 -52 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+BT 1 0 0 1 0 27.4 Tm 12 TL /F2 8.6 Tf .137255 .207843 .278431 rg (Recommended first milestone:) Tj /F1 8.6 Tf ( settle the ownership/API/registration decisions, then deliver a tested Spring login + GET) Tj T* (radars/settings/reading vertical slice against PostgreSQL. Add bearer-token support to Android before enabling admin writes;) Tj T* (integrate the C/ESP data path only after the measurement payload and device identity are agreed.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.839216 .878431 .898039 RG
+.5 w
+n 0 52 m 510 52 l S
+n 0 0 m 510 0 l S
+n 0 0 m 0 52 l S
+n 510 0 m 510 52 l S
+.090196 .419608 .529412 RG
+3 w
+n 0 0 m 0 52 l S
+Q
+Q
+Q
+ 
+
+endstream
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+19 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 3372
+>>
+stream
+Gatm=>BAQ/%Xua-^se]n2pp0]XSUn7F4oAmdS61?IHo#o>,#lBP,M8X'(;>4IfNB0mBf`[;btE<9Mlo<JG;;n5'ZkcS,[1'E&Isq%j1]Lk"G26c3WQ6E&g/ZHK7c:,k/k49]F/Bo^P#2G[UZ_Ii^T^4<0V?$38*SLn`6&ib2$#Ek"2GA]?!9dS"]!nL4*-hPc\YH%%OB6*9>O^XW^'q?b@R35/rA;c(P5BW4D1JpL@2?GM&!VUDm!4OoGNn1RnJoF!<.=>_;_Y@.>Ik.f;q4&VhNie3M7grUW+9RDhIm8ooF*06TrDAB9@7dsk?RS:Ne7u8%4'*RhRHE+:V,Eh?kJ\%=F#<qPN3-*r/=1R+Jp'`gkk=R;M03Nm5F1;ioo*?FldLFCGj<La;XnQpaWa4]SBpXnjdA6Qp6S5&U)5/RQWY_>G3X'rC-<D-$Dg<gj!j0L!.(Oegl3lZh,F^tN`o5PVI_nQ#4lC\4(a@jie%c'-f^^s87=X]XUq\!t:=.:*E'G1_i$<;mcGORX]qB^alsX!ZI:c9T)1O]b1L%*70i@BW;ZqNmGC(;s&tr?<HbJ&Z-4N#"`m2MYnVfnTPY?@.5ANI?oDa=!Q]J5HEXiISAo8pFo3Md`?W^p+dM>)*3Ic4'0ubDlP)TH+6oRQuH?*2Fh_o%n]3ot^0KD+t?-oihjTYg:V>/mDX$OoLFA4uU*=r2Jf?kuT##.+<:s=jKp%q,NmD@Id^4BOd/;J;1)"&lCiOHH8BR7lA&k]-sC)4@Yf0K1`QBX0d234fG/@kYn(YuoM#(/:cSFBp0CUH<ho(i&*B,u*AO72"Ap,B3,;])"--f2do:WHAldDiOsF/Y=Ngq`7'./`^Pd$J0oEIV(tVRbW]5$bI9a,LR:0$'J\$dA<f7L]fAqU^+DF#WJ,RGe?j=^`)s:p>qI_JhTrSnUrh*ce>(TcSupn[VMfX$Np1FN"V_QKem6Z*&AoeJ'F@\`cmB;jkQ$lse>:02)[>m[WCLHpDpGV\27%hVG]0dBPoIcm<,K&^$tQ@/'aiKV9(&[cb!G53&W@0a>AT`jba=4@lkHbI'AR/I\T2CZ8Nofp*TNp."agg&'ZR3n]BbG/k'3g2V2eN>k!fj6"dM-]o"%?b=a=YoT_1mJ-Qs)+BdCcF@L$45N;C%Lb<3E&tgtGt.3XLe[<,=PS5Zo5OWLO(1.V98U](TgZ?C;B<Zn'Vr$>MA;8q*@>C2]9MT3WQZ>sPC:8Zh1_"&GZ5es-0?;8Y0FY@mi7_TpT2T''NsVe<paBt<WB3FD3UcYT(++BEXeat[FWlDfCb?Cn])<`GC7`t[jfJ&Ee^hH1cu'"Xb'GQ8p]4!fcoUk\^>sLfSF1GIDhc^qi.9,Rchj-'>!QHL591n%X3`d^70LZ)o(U6gSTWU'0%]rSO:CVQ2r?;.;<;tJ)K_\(0HQAX($t7A\gu.*q#[80`mmO]KNU0L<-%(WhTLbl3,1Y:E="?c-ShG85Wt'f6;bA7B)!tS=n,BbqM%*R>Vc/kAjR,h9:+BiI_k"l8%1WrO;YA2Jj;t0`/bWp@>J_'@:C#g!(JFL!EU)S[8R>^G\F;Q>P&376=F=g!_'[dB^[s%kQ$Ips=S[428?///i7[P9i+_D7Tgi;nKb,,igYa7$Dd!"4^nGKCPbu*::ii0esJJ/k((QLG0CL$$]lR-_YtsZ,>/3jE&DRkp'2K'HID4f0'!ufJTHjLrFN7ZSb[53FJdto&G29cPK=TaE*O'Wekb<r)1'=%o"i.2Y)q8^//S&D,#O^0.u2\GhhhR(KNbAMFK.K#C')9/+T[NW\c4\YFEUY^/cM*2a/55@[\lNrHq1,]0af7*0*blJ]VD]Gloj4SjSBSV7D;PV/-iZ3m"e1,lXFQ8hjer"k/:*'j$*fM)NmZrAC4aK9DVn0@$5"FcG=M_30Wp+$1ha-N$3p)3O+=D9$EmY=WaB)""u5ap9G\kq@1)*O?[1ZPk)=LPi2GfND72nin<;Uu+K!9Fb?1@;6kU&]-h]3$4^7'(]mr=Vg&32G)FQ)MS!WT>3V57:u/H68g.D9Q7q^Ols>$0>u0B57&n9Rb\@N&@:I7?6\<.6>\8+^:h/XRp`QhB5[%eHHdq@Oku=kUZ]l'<Wf@OG"D]0beP"j7$OSQOo_tA\lmPH37Mrh5MHsp!SfJHoNEa7O&:)A6^&=1.>Ai7Tk(YeKrJW.2qN7ppZB@5:&:9U3&63d$)K1Kj[3bX.9Wif1dsMWD028gT0bc=3tZ#ahE?,+`2Z4>m;/)(:;jp`ZLHgI-[`1m'A6EHD+5Ibaidm;6S@&ig>?s@o\qLA%o,d>l**]l3t`WQYGO\hOWDu3D4FJM;g-$@!Y)'8.1j_.^rMBi.'H@=-KF+eCG71]Y<f>++d/*_A4!e\+fWq]CfY.=I%$5SUMN;L]%2)K5&l7=+QebO&%oOUo"teUZa*mJGp.EPf3kgThi%6;5d/QJ`f:g=In-Q@Er+@]+O4:m";VM?&-c#%P7niHDU_dEodE*AZkufLJp2FJh&9.g2?o7,[o\Y_'M4(2>h;rDS2$P$%bJ\47]<Zp20]H<[bbk*s7@&Wp<<f'7IY>MQ)c_jVre9](rW:d;BjYgP/,s,XOn)%.[TQr`Jq)gFF\nc+K#Nr8)os5-\bU0*>!;j_u@d'XM+VThU@dK[s-iF4,.^`GKb2Za7/G42^[t](c#rHR*0C&:hVq.0"Z*jNpX?eCqDE&fjn19mrVie,hT.hIf4*resQ*@Np%0t3eHqcF#,7!)Xf0F;f;q)#kt'7]L/gIfifL(?#Vc11UZ5M;e=-$bc3.2M`#^84Ao[dE*62O[7]8,M:2?]3Rpi8iO4^IQSJZfpe0qq]SYG3c(W6X\3P)FOA'4A/3iTc6JCrn;4+7tFu4D<TTs""o^:'Hf@o;%.sOlpAc[s-Pin;i;Ftqup-c#=;V?j]aua<;SH*[d\sS)_/'9\e1@?(EGLlKeH>:$b(Y@i1I\_("!<:g2D3a):?Ht1[>rkE/ANR2LJe=&.!CQS*jgHhMch.MNq1-7r&t+R/]+m<c0V3eZ$2aT:;$iP&UDRc>'?g/f,HRq=gK0'UMdI%Dnbf7_j&)l*7&JkMB*+IQp`+%pm(S*X$AF:8d,E@X;6Ps.Cn&Jd3Q@#X252#JP9Fo<>#_YAk,]-jg;M\;S86S@UYiU)HH$B6k5?5Hb?KFN5;2354,hd,[r.thD(,YMGXC1*lC?duXV_dr]DX=KAJnMM9Q>2iq+faFVKIR)Vec&YplZ7Q09O)<(ZSJ,[BR:Q;pgm7G,OLUL)qID0LI\NEaYk@WQ(XiX@B@(hOmhaP=oL:;+h>o)NU?Z%!C[hXm(:n,or4<>m!1rIL%.rP[+E+#G92L\5q67[3rniE&d\9J9&jI~>
+endstream
+endobj
+20 0 obj
+<<
+/Author (OpenAI)
+/CreationDate (D\07220261219224156\05300\04700\047)
+/Creator (\050unspecified\051)
+/Keywords ()
+/ModDate (D\07220261219224156\05300\04700\047)
+/Producer (ReportLab PDF Library \055 \050opensource\051)
+/Subject (Repository\055grounded architecture and backend implementation guide)
+/Title (Radar Monitoring System \055 Architecture and Spring Boot Backend Guide)
+/Trapped /False
+>>
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000000015 00000 n 
+0000000083 00000 n 
+0000000177 00000 n 
+0000007763 00000 n 
+0000010742 00000 n 
+0000010803 00000 n 
+0000010910 00000 n 
+0000011022 00000 n 
+0000011137 00000 n 
+0000011242 00000 n 
+0000019030 00000 n 
+0000021958 00000 n 
+0000029820 00000 n 
+0000032887 00000 n 
+0000039994 00000 n 
+0000042988 00000 n 
+0000050322 00000 n 
+0000053552 00000 n 
+0000062428 00000 n 
+0000065893 00000 n 
+trailer
+<<
+/Size 21
+/Root 1 0 R
+/Info 20 0 R
+/ID [ (\215\341e\021j\022\224\007D\254\176\202\234\355d\242) (\215\341e\021j\022\224\007D\254\176\202\234\355d\242) ]
+>>
+startxref
+66310
+%%EOF

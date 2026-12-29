@@ -1,0 +1,23 @@
+[Unit]
+Description=Radar Spring Boot API
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=radarapp
+Group=radarapp
+WorkingDirectory=/opt/radar-server
+EnvironmentFile=/etc/radar-server.env
+ExecStart=/usr/bin/java -jar /opt/radar-server/radar-server.jar
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
